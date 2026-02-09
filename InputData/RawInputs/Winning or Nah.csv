@@ -1,0 +1,101 @@
+synthetic_ticker,synthetic_isin,synthetic_company_name,real_ticker,company_name,category
+SYNTH_001.US,XS0000000001,Pioneer Resources Ltd.,RGC,Regencell Bioscience Holdings Limited,gainer
+SYNTH_002.US,XS0000000002,Associates Ltd.,TAWNF,Thai Airways International,gainer
+SYNTH_003.US,XS0000000003,Elite Consulting,DGNX,Diginex Limited,gainer
+SYNTH_004.US,XS0000000004,Southern Materials,ABVX,ABIVAX Société Anonyme,gainer
+SYNTH_005.US,XS0000000005,Pinnacle Ventures Ltd.,CDTX,Cidara Therapeutics,gainer
+SYNTH_006.US,XS0000000006,Pinnacle Nexus Textiles,RGTI,Rigetti Computing,gainer
+SYNTH_007.US,XS0000000007,Phoenix Networks,ONDS,Ondas Holdings,gainer
+SYNTH_008.US,XS0000000008,Materials Ltd.,QBTS,D-Wave Quantum,gainer
+SYNTH_009.US,XS0000000009,United Enterprises LLC,CELC,Celcuity Inc.,gainer
+SYNTH_010.US,XS0000000010,Nexus Realty Corp.,DSVSF,Discovery Silver Corp,gainer
+SYNTH_011.US,XS0000000011,Metropolitan Associates LP,TMC,TMC the metals company,gainer
+SYNTH_012.US,XS0000000012,Pinnacle Labs Co.,SNDK,Sandisk Corporation,gainer
+SYNTH_013.US,XS0000000013,Manufacturing LP,GRAL,"GRAIL, Inc.",gainer
+SYNTH_014.US,XS0000000014,Nexus Services,TERN,Terns Pharmaceuticals,gainer
+SYNTH_015.US,XS0000000015,Sterling Enterprises LP,EOSE,Eos Energy Enterprises,gainer
+SYNTH_016.US,XS0000000016,Consulting Co.,IREN,IREN Limited,gainer
+SYNTH_017.US,XS0000000017,Flagship Atlas Ventures,COGT,Cogent Biosciences,gainer
+SYNTH_018.US,XS0000000018,Aerospace Co.,OKLO,Oklo Inc.,gainer
+SYNTH_019.US,XS0000000019,Dynamics Inc.,NBIS,Nebius Group,gainer
+SYNTH_020.US,XS0000000020,Services Co.,SSRM,SSR Mining,gainer
+SYNTH_021.US,XS0000000021,Meridian Properties Inc.,BE,Bloom Energy,gainer
+SYNTH_022.US,XS0000000022,Central Industries,COMM,CommScope Holding,gainer
+SYNTH_023.US,XS0000000023,Advanced Pacific Ventures,BMNR,Bitmine Immersion Tech,gainer
+SYNTH_024.US,XS0000000024,Quantum Labs,ADPT,Adaptive Biotechnologies,gainer
+SYNTH_025.US,XS0000000025,Networks Inc.,MLYS,Mineralys Therapeutics,gainer
+SYNTH_026.US,XS0000000026,Summit Medical Co.,ACOR,Acorda Therapeutics,gainer
+SYNTH_027.US,XS0000000027,Zenith Digital,SERA,Sera Prognostics,gainer
+SYNTH_028.US,XS0000000028,Analytics Corp.,ESMT,EngageSmart,gainer
+SYNTH_029.US,XS0000000029,Atlantic Enterprises,QS,QuantumScape Corp,gainer
+SYNTH_030.US,XS0000000030,Coastal Olympus Biotech,GGR,Gogoro,gainer
+SYNTH_031.US,XS0000000031,Crown Properties LLC,LVOX,LiveVox,gainer
+SYNTH_032.US,XS0000000032,Biotech LLC,SVFD,Save Foods,gainer
+SYNTH_033.US,XS0000000033,Northern Healthcare,TOI,The Oncology Institute,gainer
+SYNTH_034.US,XS0000000034,American Textiles Inc.,VNRX,VolitionRx,gainer
+SYNTH_035.US,XS0000000035,Prime Engineering Corp.,ZYME,Zymeworks Inc.,gainer
+SYNTH_038.US,XS0000000038,Phoenix Central Digital,MNRIF,Minor International PCL,loser
+SYNTH_039.US,XS0000000039,Horizon Elite Analytics,GLOB,Globant S.A.,loser
+SYNTH_040.US,XS0000000040,Olympus Networks Inc.,FLY,Firefly Aerospace,loser
+SYNTH_041.US,XS0000000041,Development Corp.,FIG,"Figma, Inc.",loser
+SYNTH_042.US,XS0000000042,Coastal Elite Resources,VG,Venture Global,loser
+SYNTH_043.US,XS0000000043,Zenith Delta Industries,TTD,The Trade Desk,loser
+SYNTH_044.US,XS0000000044,Vanguard Logistics Co.,DJT,Trump Media & Technology Group,loser
+SYNTH_045.US,XS0000000045,Holdings Ltd.,CAVA,CAVA Group,loser
+SYNTH_046.US,XS0000000046,Resources Corp.,FRPT,Freshpet,loser
+SYNTH_047.US,XS0000000047,Pioneer Elite Innovations,DNNGY,Ørsted A/S,loser
+SYNTH_048.US,XS0000000048,Logistics Ltd.,RHI,Robert Half Inc.,loser
+SYNTH_049.US,XS0000000049,Aerospace LP,VERX,Vertex,loser
+SYNTH_050.US,XS0000000050,Apex Resources LP,ENPH,Enphase Energy,loser
+SYNTH_051.US,XS0000000051,Pinnacle Partners Co.,WPP,WPP plc,loser
+SYNTH_052.US,XS0000000052,Zenith Zenith Chemicals,MARA,MARA Holdings,loser
+SYNTH_053.US,XS0000000053,Quantum Energy Ltd.,BRBR,BellRing Brands,loser
+SYNTH_054.US,XS0000000054,Pacific Labs Ltd.,RH,RH,loser
+SYNTH_055.US,XS0000000055,Aerospace LLC,WRD,WeRide Inc.,loser
+SYNTH_056.US,XS0000000056,Sterling Engineering Corp.,TREX,Trex Co.,loser
+SYNTH_057.US,XS0000000057,Sterling Properties,SM,SM Energy,loser
+SYNTH_058.US,XS0000000058,Delta American Materials,IBRX,ImmunityBio,loser
+SYNTH_059.US,XS0000000059,Properties Ltd.,KMX,CarMax,loser
+SYNTH_060.US,XS0000000060,Prime Pioneer Chemicals,BBWI,Bath & Body Works,loser
+SYNTH_061.US,XS0000000061,Olympus Properties LLC,SPSC,SPS Commerce,loser
+SYNTH_062.US,XS0000000062,Apex Phoenix Materials,COTY,Coty Inc.,loser
+SYNTH_063.US,XS0000000063,Quantum National Networks,UPH,UpHealth,loser
+SYNTH_064.US,XS0000000064,Quantum Pinnacle Textiles,XELA,Exela Technologies,loser
+SYNTH_065.US,XS0000000065,Services Inc.,FUV,Arcimoto,loser
+SYNTH_066.US,XS0000000066,Titan Textiles,ATIP,ATI Physical Therapy,loser
+SYNTH_067.US,XS0000000067,Associates LLC,CELH,Celsius Holdings,loser
+SYNTH_068.US,XS0000000068,United Networks,EH,EHang Holdings,loser
+SYNTH_069.US,XS0000000069,Paramount Labs,FCEL,FuelCell Energy,loser
+SYNTH_070.US,XS0000000070,Coastal Associates,FSR,Fisker,loser
+SYNTH_071.US,XS0000000071,National Logistics Inc.,GEO,The GEO Group,loser
+SYNTH_072.US,XS0000000072,Associates Co.,REST,Restaurant Brands International,loser
+SYNTH_075.US,XS0000000075,Central Summit Dynamics,WFC,Wells Fargo,random
+SYNTH_076.US,XS0000000076,Meridian Materials,GOOGL,Alphabet (Class A),random
+SYNTH_077.US,XS0000000077,Solutions Inc.,TSLA,"Tesla, Inc.",random
+SYNTH_078.US,XS0000000078,Manufacturing Inc.,UNH,UnitedHealth Group,random
+SYNTH_079.US,XS0000000079,Stellar Development LLC,PFE,Pfizer,random
+SYNTH_080.US,XS0000000080,Paramount Engineering LLC,SCHW,Charles Schwab Corporation,random
+SYNTH_081.US,XS0000000081,Ventures Ltd.,AAPL,Apple,random
+SYNTH_082.US,XS0000000082,United Solutions,TMUS,T-Mobile US,random
+SYNTH_083.US,XS0000000083,Crown Associates LLC,ABBV,AbbVie,random
+SYNTH_084.US,XS0000000084,Delta Premier Digital,AXP,American Express,random
+SYNTH_085.US,XS0000000085,Horizon Associates Corp.,QCOM,Qualcomm,random
+SYNTH_086.US,XS0000000086,Atlas Textiles Co.,KO,Coca-Cola Company (The),random
+SYNTH_087.US,XS0000000087,Quantum Vanguard Digital,BKNG,Booking Holdings,random
+SYNTH_088.US,XS0000000088,Nexus Paramount Development,CRM,Salesforce,random
+SYNTH_089.US,XS0000000089,Elite Analytics,LRCX,Lam Research,random
+SYNTH_090.US,XS0000000090,Pacific Labs,CAT,Caterpillar Inc.,random
+SYNTH_091.US,XS0000000091,Medical Ltd.,JNJ,Johnson & Johnson,random
+SYNTH_092.US,XS0000000092,Paramount Aerospace,AVGO,Broadcom,random
+SYNTH_093.US,XS0000000093,Metropolitan Resources Ltd.,COST,Costco,random
+SYNTH_094.US,XS0000000094,Prime Materials Inc.,TMO,Thermo Fisher Scientific,random
+SYNTH_095.US,XS0000000095,Central Holdings Ltd.,XOM,ExxonMobil,random
+SYNTH_096.US,XS0000000096,Textiles LP,MSFT,Microsoft,random
+SYNTH_097.US,XS0000000097,Crown Aerospace,MS,Morgan Stanley,random
+SYNTH_098.US,XS0000000098,Delta Development Corp.,WMT,Walmart,random
+SYNTH_099.US,XS0000000099,Southern Partners LLC,GE,GE Aerospace,random
+SYNTH_100.US,XS0000000100,Metropolitan Holdings Co.,DIS,Walt Disney Company (The),random
+SYNTH_101.US,XS0000000101,Zenith Associates LP,AMZN,Amazon,random
+SYNTH_102.US,XS0000000102,Dynamics LP,KLAC,KLA Corporation,random
+SYNTH_103.US,XS0000000103,Central Partners Inc.,ISRG,Intuitive Surgical,random
+SYNTH_104.US,XS0000000104,Bancorp LP,INTU,Intuit,random

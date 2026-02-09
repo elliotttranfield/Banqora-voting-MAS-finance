@@ -1,0 +1,5 @@
+venv/
+CoreInformation/
+__pycache__/
+*.json
+.env
