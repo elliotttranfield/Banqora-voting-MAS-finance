@@ -2,7 +2,7 @@
 
 [![Paper](https://img.shields.io/badge/Paper-Preprint-blue)](link-to-paper)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-green)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+[![License](https://media.licdn.com/dms/image/v2/D4E0BAQGVcaJnUfP_6w/company-logo_200_200/B4EZueCyoAIkAM-/0/1767883091131/banqora_logo?e=1772668800&v=beta&t=fgfvQgwC57VEouJP-cXdvedj1uwPJ80Um0nWG6XQPtI)](https://www.banqora.com/)
 
 &gt; **Abstract:** This paper introduces a novel voting-based multi-agent architecture for financial decision-making that eliminates meta-model bottlenecks through decentralized ranked-choice aggregation. We demonstrate that Borda count voting outperforms traditional orchestrator-based multi-agent systems and single-agent baselines in company selection tasks, showing superior robustness to noise, missing data, and systematic errors.
 
