@@ -1,0 +1,1 @@
+## Multi-Agent Voting aggrgeation Method for financial applications
