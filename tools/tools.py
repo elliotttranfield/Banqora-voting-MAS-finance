@@ -4,7 +4,7 @@ from typing import Dict, Union
 
 # Load once at module level
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(BASE_DIR, "CoreInformation")
+DATA_DIR = os.path.join(BASE_DIR, "data/raw")
 
 df_fundamentals = pd.read_csv(os.path.join(DATA_DIR, "quarterly_fundamentals_anonymized.csv"))
 df_prices = pd.read_csv(os.path.join(DATA_DIR, "prices_anonymized.csv"))
