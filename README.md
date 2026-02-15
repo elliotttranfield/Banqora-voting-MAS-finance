@@ -185,11 +185,11 @@ Independent agents analyse partitioned feature subsets without inter-agent commu
 **Decision Mechanism**
 - Each agent produces ranked company preferences, for example:  
 
-$$Agent 1: $\text{SYNTH.001} \succ \text{SYNTH.003} \succ \text{SYNTH.002} \succ \text{SYNTH.004} \succ ... \succ \text{SYNTH.00n}$$ 
+$$Agent 1: $\text{SYNTH.001} \succ \text{SYNTH.003} \succ \text{SYNTH.002} \succ \text{SYNTH.004} \succ ...$$ 
 
-$$Agent 2: $\text{SYNTH.003} \succ \text{SYNTH.002} \succ \text{SYNTH.001} \succ \text{SYNTH.004} \succ ... \succ \text{SYNTH.00n}$$ 
+$$Agent 2: $\text{SYNTH.003} \succ \text{SYNTH.002} \succ \text{SYNTH.001} \succ \text{SYNTH.004} \succ ...$$ 
 
-$$Agent 3: $\text{SYNTH.002} \succ \text{SYNTH.001} \succ \text{SYNTH.003} \succ \text{SYNTH.004} \succ ... \succ \text{SYNTH.00n}$$
+$$Agent 3: $\text{SYNTH.002} \succ \text{SYNTH.001} \succ \text{SYNTH.003} \succ \text{SYNTH.004} \succ ...$$
 
 - Aggregation is then performed using Borda count voting
 Scores are assigned to each company using the following:
