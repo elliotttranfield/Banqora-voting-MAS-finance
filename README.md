@@ -3,7 +3,7 @@
 [![Paper](https://img.shields.io/badge/Paper-Preprint-blue)](link-to-paper)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-green)](https://www.python.org/)
 
-&gt; **Abstract:** This is the accompanying repository  for the Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications paper. In this repositroy you will find all code used for testing alongside the data used for testing and other details that were not includes in the paper around the experimental setup.
+&gt; **Abstract:** This is the accompanying repository  for the Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications paper. In this repository you will find all code used for testing alongside the data used for testing and other details that were not includes in the paper around the experimental setup.
 
 
 ## 📋 Table of Contents
@@ -28,7 +28,7 @@ This repository accompanies the paper *Rethinking Multi-Agent Coordination: A Vo
 
 Existing financial MAS frameworks commonly rely on centralised meta-model orchestrators to synthesise agent outputs. While effective for task decomposition, this approach introduces a structural vulnerability in that the final decision is ultimately determined by a single coordinating model, making the system sensitive to that model’s biases, hallucinations, and non-deterministic reasoning. Despite extensive research into agent collaboration, aggregation diversity in financial multi-agent decision-making remains limited.
 
-This repository implements and evaluates the three architectures dicussed in the paper under a standardised Company Selection Problem:
+This repository implements and evaluates the three architectures discussed in the paper under a standardised Company Selection Problem:
 
 1. **Single-Agent Baseline** – Direct evaluation of company fundamentals using a single LLM agent  
 2. **Centralised Meta-Model MAS** – Role-based agents coordinated through an orchestrator  
@@ -79,7 +79,7 @@ Time range:
 
 For each company, the dataset includes:
 
-### 1. Quarterly Fundamentals (28 features)
+### 1. Quarterly Fundamentals (24 features)
 
 Examples include revenue, profitability metrics, balance sheet components, and capital structure indicators.
 
@@ -90,13 +90,16 @@ To simulate real-world data imperfections:
 
 This introduces controlled missingness and low-level reporting distortion.
 
-| Category            | Example Features                                  | Feature Count |
-|---------------------|---------------------------------------------------|--------------|
-| Income Statement    | Revenue, Gross Profit, EBITDA, Net Income         | 8            |
-| Balance Sheet       | Total Assets, Total Liabilities, Shareholder Equity | 8         |
-| Cash Flow           | Operating Cash Flow, Free Cash Flow               | 6            |
-| Capital Structure   | Debt-to-Equity, Shares Outstanding, Interest Coverage | 6      |
-| **Total**           | —                                                 | **28**       |
+| Category              | Features Included                                                                 | Feature Count |
+|-----------------------|------------------------------------------------------------------------------------|--------------|
+| Income Statement      | revenue, cost_of_revenue, gross_profit, operating_income, ebitda, net_income     | 6            |
+| Per-Share Metrics     | eps, eps_diluted                                                                  | 2            |
+| Balance Sheet (Assets)| total_assets, total_current_assets, cash, intangible_assets, goodwill            | 5            |
+| Balance Sheet (Liabilities) | total_liabilities, total_current_liabilities, long_term_debt, short_term_debt | 4 |
+| Equity                | total_stockholder_equity, retained_earnings                                       | 2            |
+| Cash Flow Statement   | operating_cash_flow, investing_cash_flow, financing_cash_flow, free_cash_flow, capital_expenditures | 5 |
+| **Total Numeric Features** | —                                                                          | **24**       |
+
 
 
 ---
@@ -113,14 +116,17 @@ For each stock:
 - Adjusted Close
 - Volume
 
-Gaussian noise (~1%) is applied to all OHLCV fields to simulate market microstructure noise.
+To simulate real-world data imperfections:
+
+- Random daily pricing data was removed for selected stocks. 
+- Gaussian noise (~1%) is applied to all OHLCV fields to simulate market microstructure noise.
 
 | Data Type        | Perturbation Method        | Magnitude      | Experimental Purpose                          |
 |------------------|---------------------------|---------------|-----------------------------------------------|
 | Quarterly Fundamentals | Gaussian Noise          | ~0.01%        | Simulate low-level reporting distortion        |
 | Quarterly Fundamentals | Random Missing Quarters | Variable      | Simulate incomplete financial disclosures      |
 | OHLCV Market Data | Gaussian Noise          | ~1%           | Simulate market microstructure noise           |
-
+| OHLCV Market Data | Random Missing dates         | Variable      | Simulate incomplete market data           |
 
 ## Experimental Setup
 
@@ -131,58 +137,198 @@ Systems must classify companies as:
 - **Likely Gainers**
 - **Likely Losers**
 
-Agents do not have access to the original Yahoo Finance labels. These are used only for post-hoc accuracy evaluation and how the accuracy results where calculated in section 6 of the paper.
+Agents do not have access to the original Yahoo Finance labels. These are used only for post-hoc accuracy evaluation and how the accuracy results were calculated in section 6 of the paper.
 
 ---
 
 ## Architectures
 
-![Architecture Diagram](images/SingleAgent.PNG)
-![Architecture Diagram](images/MetaModel.PNG)
-![Architecture Diagram](images/VotingModel.PNG)
-
-| Architecture | Aggregation Method | Limitations |
-|-------------|-------------------|----------------|
-| **Single-Agent** | N/A | Context window constraints, systematic hallucinations |
-| **Meta-Model MAS** | Orchestrator synthesis | Coordination drift, single-point failure |
-| **Voting MAS (Ours)** | Borda count | IIA sensitivity (noise effects) |
-
-### Why Voting-Based Aggregation?
-
-- **Independence**: No inter-agent communication prevents coordination drift
-- **Scalability**: Partitioned metric assignment fits within context windows
-- **Resilience**: Multiple reasoning paths mitigate individual agent hallucinations
-- **Adjustability**: Configurable thresholds for risk appetite tuning
+Our paper evaluates three distinct architectures for the company selection problem. Each architecture differs in how agent outputs are combined and where decision authority ultimately resides.
 
 ---
 
-## Architecture-Specific Data Access
+### 1️⃣ Single-Agent Baseline
 
-### Single-Agent Baseline
+![Single-Agent Architecture](images/SingleAgent.PNG)
 
-Due to context window constraints:
+**Structure**  
+A single LLM evaluates each company independently using the full available feature set.
 
-- Companies are evaluated sequentially
-- Each company’s data is passed independently to the agent
-- Final classifications are aggregated across evaluation rounds
+**Decision Mechanism**  
+- Sequential evaluation of companies  
+- Final classification determined directly by one model  
 
-This setup introduces potential inconsistency due to limited cross-sectional visibility.
+**Structural Characteristics**
+- Centralised reasoning
+- No diversity of analytical pathways
+- Fully exposed to model-specific bias and hallucination patterns
+
+**Primary Limitation**
+- Context window constraints  
+- Systematic reasoning errors cannot be mitigated  
+
+---
+
+### 2️⃣ Centralised Meta-Model MAS
+
+![Meta-Model Architecture](images/MetaModel.PNG)
+
+**Structure**  
+Multiple baseline analyst agents look at disjoint feature subsets.  
+A central orchestrator agent aggregates their outputs.
+
+**Decision Mechanism**
+- Feature partitioning across agents  
+- Agent-level reasoning outputs  
+- Final synthesis performed by a coordinating meta-model  
+
+**Structural Characteristics**
+- Aggregation authority remains centralised
+
+**Primary Limitation**
+- Single-point-of-failure at orchestration layer  
+- Coordination drift if meta-model misinterprets agent outputs  
 
 ---
 
-### Multi-Agent Architectures
+### 3️⃣ Decentralised Voting MAS (Proposed)
 
-For both the Meta-Model MAS and Voting MAS:
+![Voting-Based Architecture](images/VotingModel.PNG)
 
-- The 28 quarterly fundamental features are randomly partitioned across agents  
-- No overlap exists between agent feature subsets  
-- All agents receive identical OHLCV data via tool access  
+**Structure**  
+Independent agents analyse partitioned feature subsets without inter-agent communication.
 
-This enforces informational decentralisation while preserving market observability.
+**Decision Mechanism**
+- Each agent produces ranked company preferences  
+- Aggregation performed using Borda count voting  
+- No model synthesises reasoning text across agents  
 
-Agents operate independently when forming company-level judgments.
+**Structural Characteristics**
+- Decentralised aggregation  
+- Independent reasoning pathways  
+- No orchestration bottleneck  
+
+**Primary Limitation**
+- Sensitivity to voting-theoretic properties (e.g., IIA effects under noise)
 
 ---
+
+## Comparative Summary
+
+| Architecture | Aggregation Authority | Diversity of Reasoning | Single Point of Failure | Aggregation Method |
+|-------------|----------------------|------------------------|------------------------|-------------------|
+| Single-Agent | Single model | None | Yes | Direct output |
+| Meta-Model MAS | Central orchestrator | Moderate | Yes | Model synthesis |
+| Voting MAS (Proposed) | Distributed | High | No | Borda count |
+
+
+## Experimental Setup
+
+All architectures are executed under a controlled and standardised evaluation pipeline.  
+Each method differs only in reasoning topology and aggregation logic — data, noise, and universe composition remain constant.
+
+---
+
+### 1️⃣ Single-Agent Baseline
+
+**Execution Flow**
+
+1. Load universe and perturbed dataset  
+2. Iterate through companies in batches (for our testing we did batches of 10)
+3. Pass each company’s fundamentals and OHLCV data to a single LLM instance  
+4. Store predicted classification (Gainer / Loser)  
+5. Aggregate predictions across all companies  
+
+**Implementation Characteristics**
+
+- Implemented in `experiments/singleAgent.py`
+- No inter-company comparison within a single prompt (context window constraint)
+- Company data passed in structured batches
+- No ensemble or post-hoc correction mechanism
+
+**Structural Implication**
+
+All decision authority resides in one model instance.  
+Systematic reasoning bias propagates directly to final outputs.
+
+---
+
+### 2️⃣ Centralised Meta-Model MAS
+
+**Execution Flow**
+
+1. Partition 24 quarterly features randomly across agents  
+2. Each agent evaluates all companies using its assigned feature subset  
+3. Agents produce structured reasoning outputs  
+4. An orchestrator model synthesises agent outputs  
+5. Final classification determined by the meta-model  
+
+**Implementation Characteristics**
+
+- Implemented in `experiments/meta_model.py`
+- Feature partitioning enforced at runtime
+- Agent outputs passed to orchestrator as structured summaries
+- Final decision determined by synthesising textual reasoning
+
+**Structural Implication**
+
+Although reasoning is decentralised, aggregation authority is centralised.  
+The orchestrator acts as a decision bottleneck.
+
+---
+
+### 3️⃣ Decentralised Voting MAS (Proposed)
+
+**Execution Flow**
+
+1. Partition 24 quarterly features randomly across independent agents  
+2. Each agent evaluates all companies using its feature subset  
+3. Each agent produces a ranked ordering of companies  
+4. Rankings are aggregated using Borda count  
+5. Final classifications derived from aggregated ranking scores  
+
+**Implementation Characteristics**
+
+- Implemented in `experiments/voting_model.py`
+- No inter-agent communication
+- No reasoning synthesis model
+- Aggregation performed mathematically (non-LLM)
+
+**Structural Implication**
+
+Decision authority is distributed.  
+No single model instance can override collective judgment.
+
+---
+## Progressive Noise Stress Testing
+
+To evaluate robustness under increasing data corruption, each architecture was executed under progressively noisier universe compositions.
+
+### Noise Injection Protocol
+
+The experimental universe was expanded incrementally:
+
+| Total Companies | Clean (Labelled) | Noisy Additions | Noise Ratio |
+|-----------------|------------------|----------------|------------|
+| 70              | 70               | 0              | 0%         |
+| 80              | 70               | 10             | 12.5%      |
+| 90              | 70               | 20             | 22.2%      |
+| 100             | 70               | 30             | 30%        |
+
+- The 70 clean companies consist of 35 gainers and 35 losers.
+- Additional companies are drawn from the neutral S&P 500 subset.
+- These neutral additions act as structured noise in the ranking task.
+
+### Randomisation Control
+
+To prevent positional or ordering bias:
+
+- Company order was randomised for each experimental run.
+- Noisy companies were **not appended to the end** of the universe.
+- Ranking evaluation was performed on shuffled universes.
+
+This ensures performance degradation (if observed) is attributable to aggregation robustness rather than ordering artefacts.
+
 
 ## Evaluation Protocol
 
