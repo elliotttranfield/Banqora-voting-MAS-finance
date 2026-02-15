@@ -92,12 +92,11 @@ This introduces controlled missingness and low-level reporting distortion.
 | Category              | Features Included                                                                 | Feature Count |
 |-----------------------|------------------------------------------------------------------------------------|--------------|
 | Income Statement      | revenue, cost_of_revenue, gross_profit, operating_income, ebitda, net_income     | 6            |
-| Per-Share Metrics     | eps, eps_diluted                                                                  | 2            |
 | Balance Sheet (Assets)| total_assets, total_current_assets, cash, intangible_assets, goodwill            | 5            |
 | Balance Sheet (Liabilities) | total_liabilities, total_current_liabilities, long_term_debt, short_term_debt | 4 |
 | Equity                | total_stockholder_equity, retained_earnings                                       | 2            |
 | Cash Flow Statement   | operating_cash_flow, investing_cash_flow, financing_cash_flow, free_cash_flow, capital_expenditures | 5 |
-| **Total Numeric Features** | —                                                                          | **24**       |
+| **Total Numeric Features** | —                                                                          | **22**       |
 
 
 
@@ -244,7 +243,7 @@ Systematic reasoning bias propagates directly to final outputs.
 
 **Execution Flow**
 
-1. Partition 24 quarterly features randomly across agents  
+1. Partition 22 quarterly features randomly across agents  
 2. Each agent evaluates all companies using its assigned feature subset  
 3. Agents produce structured reasoning outputs  
 4. An orchestrator model synthesises agent outputs  
@@ -267,7 +266,7 @@ The orchestrator acts as a decision bottleneck.
 
 **Execution Flow**
 
-1. Partition 24 quarterly features randomly across independent agents  
+1. Partition 22 quarterly features randomly across independent agents  
 2. Each agent evaluates all companies using its feature subset  
 3. Each agent produces a ranked ordering of companies  
 4. Rankings are aggregated using Borda count  
