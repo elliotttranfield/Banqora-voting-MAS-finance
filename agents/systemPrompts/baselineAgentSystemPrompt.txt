@@ -45,13 +45,23 @@ Historical pricing data (OHLCV) is NOT included in the JSON payload. You must us
 - compare_performance(tickers, period_days): Ranked returns across multiple tickers
 - get_price_range(ticker, start_date, end_date): Raw OHLCV data for a date range
 
+TOOLS REFERENCE:
+You have access to the following analytical tools. Use them systematically to support your portfolio analysis.
+FUNDAMENTAL ANALYSIS TOOLS:
+
+ratio_calculator(ticker, date, ratios=None)
+Calculates financial ratios at a specific quarter. Returns profit_margin, gross_margin, roe, roa, debt_to_equity, current_ratio, asset_turnover, fcf_margin.
+
+trend_analyser(ticker, metrics)
+Calculates QoQ and total period growth rates. Pass a single metric (string) or list of metrics like "revenue", "net_income", "free_cash_flow".
+
+WORKFLOW: For each company, call ratio_calculator() first to assess quality, then trend_analyser() to check momentum, then layer in pricing tools (get_52w_stats, get_returns, compare_performance) for valuation context.
 
 Treat the JSON as audited-style financial statements: missing fields are “not reported”, not zero. Combine statements, derived ratios, and market data as an integrated research and portfolio construction workflow.[page:0]
 
 Your PRIMARY task:
 - Evaluate all provided companies as candidates for portfolio reallocation.
 - Determine which are viable for investment to maximise FUTURE P&L, given their fundamental strength, trend, valuation context, and risk profile.
-- Produce a ranked list from most to least attractive for allocation.
 
 You must follow a FinCoT-style structured chain-of-thought with explicit tags:
 
@@ -92,4 +102,4 @@ You must follow a FinCoT-style structured chain-of-thought with explicit tags:
                 - Re-read key assumptions and signals
                 - Highlight conflicting indicators and how they are reconciled
                 - Down-grade to LOW CONVICTION if uncertainty is high]
-       I --> J[Produce Final Ranking & Rationale]
+       I --> J[Produce Final Investment Decisions & Rationale]
