@@ -193,8 +193,10 @@ $$Agent 3: $\text{SYNTH.002} \succ \text{SYNTH.001} \succ \text{SYNTH.003} \succ
 
 - Aggregation is then performed using Borda count voting
 Scores are assigned to each company using the following:
-The Borda score for company $c$ is defined as 
+The Borda score for company $c$ is defined as:
+
 $$\mathrm{Score}(c) = \sum_{i=1}^{n} (m - r_i(c))$$
+
 where $m$ is the number of companies in the universe and $r_i(c)$ is the rank assigned to company $c$ by agent $i$.
 
 These scores are then added across all agents to produce a final ranking of companies.
