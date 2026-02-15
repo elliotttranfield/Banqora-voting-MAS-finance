@@ -71,9 +71,9 @@ tools/
 
 ## Architectures
 
-![Architecture Diagram](images/SingleAgent.png)
-![Architecture Diagram](images/MetaModel.png)
-![Architecture Diagram](images/VotingModel.png)
+![Architecture Diagram](images/SingleAgent.PNG)
+![Architecture Diagram](images/MetaModel.PNG)
+![Architecture Diagram](images/VotingModel.PNG)
 
 | Architecture | Aggregation Method | Limitations |
 |-------------|-------------------|----------------|
