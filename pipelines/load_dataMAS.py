@@ -30,8 +30,6 @@ FUNDAMENTAL_METRICS = [
     "operating_income",
     "ebitda",
     "net_income",
-    "eps",
-    "eps_diluted",
     "total_assets",
     "total_current_assets",
     "cash",
@@ -157,7 +155,7 @@ def prepare_mas_data(num_randoms: int, n_agents: int = N_AGENTS, seed: int = 42)
             "quarterly_fundamentals": fundamentals_data,
         })
 
-    random.shuffle(companies_list)
+    random.Random(seed).shuffle(companies_list)
 
     # --- Partition metrics and build per-agent filtered datasets ---
     partitions = partition_metrics(n_agents=n_agents, seed=seed)

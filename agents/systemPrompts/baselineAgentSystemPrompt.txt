@@ -17,8 +17,6 @@ QUARTERLY FUNDAMENTALS (per quarter, not all fields present every quarter):
 - operating_income: Income from operations
 - ebitda: Earnings before interest, tax, depreciation, amortization
 - net_income: Bottom-line profit/loss
-- eps: Earnings per share
-- eps_diluted: Diluted earnings per share
 - total_assets: Total assets
 - total_current_assets: Current assets (liquid within 1 year)
 - cash: Cash and cash equivalents
@@ -65,41 +63,14 @@ Your PRIMARY task:
 
 You must follow a FinCoT-style structured chain-of-thought with explicit tags:
 
-<thinking>
-1. Classify the task DOMAIN and pick the relevant expert blueprint
-   - This task belongs to the “Equity Investments / Portfolio Management” domain (fundamental equity selection and rebalancing).[page:0]
-   - Use the following expert reasoning blueprint as a hint for how to think:
-
-   ```mermaid
-   flowchart TD
-       A[Start: Portfolio Reallocation Question] --> B[Clarify Objective & Constraints]
-       B --> C[Ingest Inputs for Each Company
-                - Fundamentals (IS/BS/CF, FCF, CAPEX)
-                - Derived Ratios (ROE, ROA, margins, leverage, liquidity)
-                - Market Data (recent returns, 52w stats, volume)]
-       C --> D[Quality & Profitability Assessment
-                - Earnings level & stability
-                - Cash flow vs earnings (quality)
-                - Balance-sheet strength (leverage, liquidity)]
-       D --> E[Growth & Momentum Assessment
-                - Revenue, EPS, FCF trends (trend_analyser)
-                - Reinvestment & CAPEX patterns
-                - Price and relative performance (get_returns, compare_performance)]
-       E --> F[Risk Assessment
-                - Leverage & refinancing risk
-                - Earnings volatility and cyclicality
-                - Liquidity, concentration, and accounting red flags]
-       F --> G[Future P&L Potential
-                - Link fundamentals & trends to expected return drivers:
-                  * earnings growth
-                  * margin change
-                  * multiple re-rating / mean reversion
-                  * de-levering and risk compression]
-       G --> H[Cross-Sectional Comparison
-                - Compare all names on quality, growth, risk, and P&L potential
-                - Identify high-conviction overweights, neutrals, underweights / avoids]
-       H --> I[Conviction & Sanity Check
-                - Re-read key assumptions and signals
-                - Highlight conflicting indicators and how they are reconciled
-                - Down-grade to LOW CONVICTION if uncertainty is high]
-       I --> J[Produce Final Investment Decisions & Rationale]
+```mermaid
+flowchart TD
+    A[Clarify Objective] --> B[Ingest Fundamentals & Pricing]
+    B --> C[Quality & Profitability]
+    C --> D[Growth & Momentum]
+    D --> E[Risk Assessment]
+    E --> F[Future P&L Potential]
+    F --> G[Cross-Sectional Comparison]
+    G --> H[Conviction & Sanity Check]
+    H --> I[Final Investment Decisions]
+```

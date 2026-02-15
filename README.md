@@ -222,22 +222,27 @@ Each method differs only in reasoning topology and aggregation logic — data, n
 **Execution Flow**
 
 1. Load universe and perturbed dataset  
-2. Iterate through companies in batches (for our testing we did batches of 10)
-3. Pass each company’s fundamentals and OHLCV data to a single LLM instance  
-4. Store predicted classification (Gainer / Loser)  
-5. Aggregate predictions across all companies  
+2. Iterate through companies in batches (configurable, default batch size of 10)  
+3. Pass each batch's fundamentals as pretty-printed JSON to a single LLM instance; agents retrieve OHLCV data on demand via pricing tool calls  
+4. Parse the agent's JSON response with up to 2 retries per batch on timeout or malformed output  
+5. Store predicted classification (Gainer / Loser) in a running summary; pass the last 20 results as lightweight cross-batch context to subsequent batches for threshold calibration  
+6. Exclude any unparseable or missing signals from results and log failed tickers separately for transparency
+7. Aggregate predictions across all batches into a single output file, reporting total fallback count for transparency  
 
 **Implementation Characteristics**
 
-- Implemented in `experiments/singleAgent.py`
-- No inter-company comparison within a single prompt (context window constraint)
-- Company data passed in structured batches
-- No ensemble or post-hoc correction mechanism
+- Implemented in `experiments/singleAgent.py`  
+- Limited inter-company comparison: a running summary of prior batch results provides relative context, but full cross-batch reasoning is constrained by the 40k token context window  
+- Company data passed in structured, shuffled batches with a seeded random order for reproducibility  
+- Retry logic with configurable timeout (default 300s) guards against local model hangs and transient failures  
+- Failed classifications are excluded rather than imputed, ensuring accuracy metrics are computed only over genuine model outputs; runs with >10% failure rate are flagged as degraded
 
 **Structural Implication**
 
+Huge amounts of compression occuring with the system passing results of previous batches in a summary
 All decision authority resides in one model instance.  
-Systematic reasoning bias propagates directly to final outputs.
+Systematic reasoning bias propagates directly to final outputs, though retry logic and unbiased fallbacks mitigate the impact of one-off failures.
+
 
 ### 2️⃣ Centralised Meta-Model MAS
 

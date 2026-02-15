@@ -76,7 +76,7 @@ def prepare_agent_data(num_randoms: int) -> dict:
             "quarterly_fundamentals": fundamentals_data
         })
 
-    random.shuffle(companies_list)
+    random.Random(42).shuffle(companies_list)
 
     output = {
         "metadata": {

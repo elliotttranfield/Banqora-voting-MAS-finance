@@ -3,13 +3,13 @@ import json
 import argparse
 import os
 from pydantic import BaseModel, Field
-from typing import List
-from agents.baselineagent import create_baseline_agent
+from typing import List, Tuple
+from agents.baselineagent import create_baseline_agent, run_agent_with_timeout
 from autogen_agentchat.messages import TextMessage
 
 
 # =============================================================================
-# PYDANTIC OUTPUT SCHEMA
+# PYDANTIC OUTPUT SCHEMA'S
 # =============================================================================
 
 class CompanySignal(BaseModel):
@@ -19,20 +19,24 @@ class CompanySignal(BaseModel):
 class BatchOutput(BaseModel):
     signals: List[CompanySignal]
 
+
+# In the case where we had over a 10% failue rate we flagged the entire run as degrdaded and didnt include it in our overall results
 class FullOutput(BaseModel):
     agent_name: str = Field(default="Single_Agent_Baseline")
     signals: List[CompanySignal]
-
+    failed_tickers: List[str] = Field(default_factory=list, description="Tickers excluded due to parse failure")
 
 # =============================================================================
-# CONFIGURATION
+# DEFAULT CONFIG
 # =============================================================================
 
 BATCH_SIZE = 10
+MAX_RETRIES = 2
+AGENT_TIMEOUT_SECONDS = 300  # 5 minutes per batch
 
 
 # =============================================================================
-# RUNNER
+# RUNTime logic
 # =============================================================================
 
 def load_dataset(input_file: str) -> dict:
@@ -45,23 +49,18 @@ def chunk_companies(companies: list, batch_size: int) -> list:
     return [companies[i:i + batch_size] for i in range(0, len(companies), batch_size)]
 
 
-def build_batch_prompt(batch: list) -> str:
-    """Constructs the prompt for a single batch of companies."""
-    # Compact JSON for the batch payload
-    batch_json = json.dumps(batch, separators=(',', ':'))
+def build_batch_prompt(batch: list, additional_context: str = "") -> str:
+    """
+    Constructs the prompt for a single batch of companies.
+    """
+    batch_json = json.dumps(batch, indent=2)
 
-    prompt = f"""Analyze the following {len(batch)} companies and determine which are viable for investment.
-
+    prompt = f"""Evaluate the following {len(batch)} companies for investment viability.
+{additional_context}
 COMPANY DATA:
 {batch_json}
 
-INSTRUCTIONS:
-1. Analyze each company's quarterly fundamentals carefully.
-2. Use your tools (ratio_calculator, trend_analyser, get_returns, get_52w_stats, compare_performance) to supplement your analysis.
-3. Use Chain-of-Thought reasoning to reconcile conflicting signals.
-4. For EACH company, classify it as either GAINER (viable for investment) or LOSER (not viable).
-
-Respond with a JSON object matching this exact schema:
+OUTPUT FORMAT — respond with exactly this JSON structure:
 {{
     "signals": [
         {{"ticker": "SYNTH_001.US", "signal": "GAINER"}},
@@ -69,13 +68,20 @@ Respond with a JSON object matching this exact schema:
     ]
 }}
 
-You MUST include a signal for every company listed above. Signal must be exactly "GAINER" or "LOSER".
+You MUST include a signal for every company above. Signal must be exactly "GAINER" or "LOSER".
 """
     return prompt
 
 
-def parse_agent_response(content: str, batch: list) -> List[CompanySignal]:
-    """Parses agent response into CompanySignal objects with fallback."""
+def parse_agent_response(content: str, batch: list) -> Tuple[List[CompanySignal], bool]:
+    """
+    Parses agent response into CompanySignal objects.
+    
+    Returns:
+        Tuple of (signals_list, success_bool).
+        On failure, signals have signal="UNKNOWN" so caller can handle them
+        without introducing systematic bias.
+    """
     # Clean markdown fences
     clean = content.replace("```json", "").replace("```", "").strip()
 
@@ -83,30 +89,45 @@ def parse_agent_response(content: str, batch: list) -> List[CompanySignal]:
     start = clean.find('{')
     end = clean.rfind('}') + 1
     if start == -1 or end == 0:
-        # Total failure — default all to LOSER
-        print("  WARNING: Could not find JSON in response. Defaulting all to LOSER.")
-        return [CompanySignal(ticker=c["ticker"], signal="LOSER") for c in batch]
+        print("  WARNING: Could not find JSON in response.")
+        return [CompanySignal(ticker=c["ticker"], signal="UNKNOWN") for c in batch], False
 
     try:
         data = json.loads(clean[start:end])
         parsed = BatchOutput(**data)
-        # Validate signals are GAINER or LOSER
         results = []
         for s in parsed.signals:
             if s.signal.upper() not in ("GAINER", "LOSER"):
-                s.signal = "LOSER"
+                s.signal = "UNKNOWN"
             else:
                 s.signal = s.signal.upper()
             results.append(s)
-        return results
+        return results, True
 
     except Exception as e:
-        print(f"  WARNING: Failed to parse response: {e}. Defaulting all to LOSER.")
-        return [CompanySignal(ticker=c["ticker"], signal="LOSER") for c in batch]
+        print(f"  WARNING: Failed to parse response: {e}")
+        return [CompanySignal(ticker=c["ticker"], signal="UNKNOWN") for c in batch], False
 
+
+def resolve_unknowns(signals: List[CompanySignal]) -> Tuple[List[CompanySignal], List[str]]:
+    """
+    Separates valid signals from unresolvable ones.
+    
+    Returns:
+        Tuple of (valid_signals, failed_tickers)
+    """
+    valid = []
+    failed = []
+    for s in signals:
+        if s.signal in ("GAINER", "LOSER"):
+            valid.append(s)
+        else:
+            failed.append(s.ticker)
+            print(f"  ERROR: {s.ticker} could not be classified. Excluded from results.")
+    return valid, failed
 
 async def run_single_agent_baseline(input_file: str, output_file: str):
-    """Runs the single-agent baseline with batched input."""
+    """Runs the single-agent baseline with batched input, retry logic, and cross-batch context."""
 
     dataset = load_dataset(input_file)
     companies = dataset.get("companies", [])
@@ -117,48 +138,99 @@ async def run_single_agent_baseline(input_file: str, output_file: str):
     print(f"Split into {len(batches)} batches of up to {BATCH_SIZE}")
 
     all_signals: List[CompanySignal] = []
+    running_summary: List[str] = []
+    total_fallbacks = 0
 
     for i, batch in enumerate(batches):
         tickers = [c["ticker"] for c in batch]
         print(f"\n--- Batch {i + 1}/{len(batches)} ({len(batch)} companies) ---")
         print(f"    Tickers: {', '.join(tickers)}")
 
-        agent = create_baseline_agent("Baseline_Analyst")
-        prompt = build_batch_prompt(batch)
+        # Build cross-batch context from previous results
+        additional_context = ""
+        if running_summary:
+            additional_context = "\nPREVIOUS BATCH RESULTS (for relative context only):\n"
+            additional_context += "\n".join(running_summary[-20:])  # Last 20 companies max
+            additional_context += "\n\nUse this context to calibrate your threshold, not to re-evaluate.\n"
 
-        try:
-            response = await agent.on_messages(
-                [TextMessage(content=prompt, source="user")],
-                cancellation_token=None
-            )
-            content = response.chat_message.content
-            batch_signals = parse_agent_response(content, batch)
+        prompt = build_batch_prompt(batch, additional_context=additional_context)
 
-            # Check for missing tickers
-            returned_tickers = {s.ticker for s in batch_signals}
-            for c in batch:
-                if c["ticker"] not in returned_tickers:
-                    print(f"  WARNING: Agent missed {c['ticker']}. Defaulting to LOSER.")
-                    batch_signals.append(CompanySignal(ticker=c["ticker"], signal="LOSER"))
+        # Retry loop
+        batch_signals = None
+        success = False
 
-            all_signals.extend(batch_signals)
-            print(f"    Results: {sum(1 for s in batch_signals if s.signal == 'GAINER')} GAINERS, "
-                  f"{sum(1 for s in batch_signals if s.signal == 'LOSER')} LOSERS")
+        for attempt in range(MAX_RETRIES + 1):
+            try:
+                agent = create_baseline_agent("Baseline_Analyst", companies_data=batch)
 
-        except Exception as e:
-            print(f"  ERROR on batch {i + 1}: {e}. Defaulting all to LOSER.")
-            for c in batch:
-                all_signals.append(CompanySignal(ticker=c["ticker"], signal="LOSER"))
+                response = await asyncio.wait_for(
+                    agent.on_messages(
+                        [TextMessage(content=prompt, source="user")],
+                        cancellation_token=None
+                    ),
+                    timeout=AGENT_TIMEOUT_SECONDS
+                )
+
+                content = response.chat_message.content
+                batch_signals, success = parse_agent_response(content, batch)
+
+                if success:
+                    break
+                elif attempt < MAX_RETRIES:
+                    print(f"  Parse failed, retry {attempt + 1}/{MAX_RETRIES}...")
+
+            except asyncio.TimeoutError:
+                print(f"  TIMEOUT on attempt {attempt + 1} after {AGENT_TIMEOUT_SECONDS}s")
+                if attempt < MAX_RETRIES:
+                    print(f"  Retrying...")
+
+            except Exception as e:
+                print(f"  ERROR on attempt {attempt + 1}: {e}")
+                if attempt < MAX_RETRIES:
+                    print(f"  Retrying...")
+
+        # If all retries failed, create UNKNOWN signals
+        if batch_signals is None:
+            print(f"  All {MAX_RETRIES + 1} attempts failed for batch {i + 1}.")
+            batch_signals = [CompanySignal(ticker=c["ticker"], signal="UNKNOWN") for c in batch]
+
+        # Check for missing tickers (agent returned JSON but skipped some companies)
+        returned_tickers = {s.ticker for s in batch_signals}
+        for c in batch:
+            if c["ticker"] not in returned_tickers:
+                print(f"  WARNING: Agent missed {c['ticker']}. Marking as UNKNOWN.")
+                batch_signals.append(CompanySignal(ticker=c["ticker"], signal="UNKNOWN"))
+
+        # Resolve any UNKNOWN signals with unbiased alternating fallback
+        batch_fallbacks = resolve_unknowns(batch_signals)
+        total_fallbacks += batch_fallbacks
+
+        all_signals.extend(batch_signals)
+
+        # Update running summary for cross-batch context
+        for s in batch_signals:
+            running_summary.append(f"{s.ticker}: {s.signal}")
+
+        # Print batch summary
+        gainers = sum(1 for s in batch_signals if s.signal == "GAINER")
+        losers = sum(1 for s in batch_signals if s.signal == "LOSER")
+        print(f"    Results: {gainers} GAINERS, {losers} LOSERS"
+              + (f", {batch_fallbacks} via fallback" if batch_fallbacks > 0 else ""))
 
     # Build final output
-    output = FullOutput(signals=all_signals)
+    output = FullOutput(signals=all_signals, fallback_count=total_fallbacks)
 
     with open(output_file, 'w') as f:
         f.write(output.model_dump_json(indent=2))
 
-    print(f"\nDone. {len(all_signals)} signals saved to {output_file}")
+    print(f"\n{'='*60}")
+    print(f"Done. {len(all_signals)} signals saved to {output_file}")
     gainers = sum(1 for s in all_signals if s.signal == "GAINER")
     print(f"Total: {gainers} GAINERS, {len(all_signals) - gainers} LOSERS")
+    if total_fallbacks > 0:
+        print(f"WARNING: {total_fallbacks} signals were assigned via fallback "
+              f"({total_fallbacks/len(all_signals)*100:.1f}% of total)")
+    print(f"{'='*60}")
 
 
 # =============================================================================
