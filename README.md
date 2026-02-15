@@ -183,16 +183,18 @@ Multiple baseline analyst agents evaluate disjoint subsets of financial features
 Independent agents analyse partitioned feature subsets without inter-agent communication.
 
 **Decision Mechanism**
-- Each agent produces ranked company preferences  
-Agent 1: $\text{SYNTH\_001} \succ \text{SYNTH\_003} \succ \text{SYNTH\_002} \succ \text{SYNTH\_004}$  
+- Each agent produces ranked company preferences, for example:  
 
-Agent 2: $\text{SYNTH\_003} \succ \text{SYNTH\_002} \succ \text{SYNTH\_001} \succ \text{SYNTH\_004}$  
+$$Agent 1: $\text{SYNTH\_001} \succ \text{SYNTH\_003} \succ \text{SYNTH\_002} \succ \text{SYNTH\_004}$$ 
 
-Agent 3: $\text{SYNTH\_002} \succ \text{SYNTH\_001} \succ \text{SYNTH\_003} \succ \text{SYNTH\_004}$
-- Aggregation performed using Borda count voting
+$$Agent 2: $\text{SYNTH\_003} \succ \text{SYNTH\_002} \succ \text{SYNTH\_001} \succ \text{SYNTH\_004}$$ 
+
+$$Agent 3: $\text{SYNTH\_002} \succ \text{SYNTH\_001} \succ \text{SYNTH\_003} \succ \text{SYNTH\_004}$$
+
+- Aggregation is then performed using Borda count voting
 Scores are assigned to each company using the following:
 The Borda score for company $c$ is defined as 
-$\mathrm{Score}(c) = \sum_{i=1}^{n} (m - r_i(c))$, 
+$$\mathrm{Score}(c) = \sum_{i=1}^{n} (m - r_i(c))$$
 where $m$ is the number of companies in the universe and $r_i(c)$ is the rank assigned to company $c$ by agent $i$.
 
 These scores are then added across all agents to produce a final ranking of companies.
