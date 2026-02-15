@@ -33,31 +33,36 @@ This repository implements and evaluates three distinct architectures:
 
 ---
 
-##  Repository Structure
+## Repository Structure
 
-root/
-├── agents/
-│ ├── baseline_agent.py
-│ ├── orchestrator_agent.py
-│ └── systemPrompts/
-│ ├── baselineAgentSystemPrompt.txt
-│ └── orchestratorAgentSystemPrompt.txt
-├── data/
-│ ├── inputs/
-│ ├── outputs/
-│ └── raw/
-│ ├── mappings.csv
-│ ├── prices_anonymized.csv
-│ └── quarterly_fundamentals_anonymized.csv
-├── pipelines/
-│ ├── load_dataMAS.py
-│ └── load_data.py
-├── experiments/
-│ ├── singleAgent.py
-│ ├── meta_model.py
-│ └── voting_model.py
-└── tools/
-└── tools.py      
+```
+agents/
+├── baseline_agent.py
+├── orchestrator_agent.py
+└── systemPrompts/
+    ├── baselineAgentSystemPrompt.txt
+    └── orchestratorAgentSystemPrompt.txt
+
+data/
+├── inputs/
+├── outputs/
+└── raw/
+    ├── mappings.csv
+    ├── prices_anonymized.csv
+    ├── quarterly_fundamentals_anonymized.csv
+
+pipelines/
+├── load_dataMAS.py
+└── load_data.py
+
+experiments/
+├── singleAgent.py
+├── meta_model.py
+└── voting_model.py
+
+tools/
+└── tools.py
+```    
 
 ---
 
