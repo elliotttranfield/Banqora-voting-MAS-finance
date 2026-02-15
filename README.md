@@ -361,13 +361,7 @@ tools/
 
 ---
 
-## Reproducibility
 
-This repository is structured to enable replication of the experimental results presented in:
-
-**Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications**
-
-All core experiments, robustness evaluations, and ranking outputs can be reproduced using the instructions below.
 
 
 ## Acknowledgements
