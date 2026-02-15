@@ -223,8 +223,8 @@ These scores are then added across all agents to produce a final ranking of comp
 
 ## Experimental Setup
 
-All architectures are executed under a controlled and standardised evaluation pipeline.  
-Each method differs only in reasoning topology and aggregation logic — data, noise, and universe composition remain constant.
+All architectures are executed under a controlled and standardised evaluation pipeline. All systems where evaulted on a variety of models with some hosted locally and others through API access. Temperate was set to 0 for all models and top k sampling to 40 across all models to mitiage randomness and ensure reproducibility. Additonally due to hardware constaints all local models where kept to a 40k tokens context window and all code was written according to this constraint, even when run using a model acessed through API.   
+Each method differs only in aggregation logic — data, noise, universe composition and the underlying baseline agent definition (apart from minor tweaks between the single agent and multi-agent definitions that can be seen in `agents/baselineagent.py` and `agents/systemPrompts/`) remain constant across all experiments.
 
 
 ### 1️⃣ Single-Agent Baseline
@@ -273,8 +273,7 @@ Systematic reasoning bias propagates directly to final outputs, though retry log
 
 **Structural Implication**
 
-Although reasoning is decentralised, aggregation authority is centralised.  
-The orchestrator acts as a decision bottleneck.
+Massive risk of bias created by the orchestrator model synthesising the agent outputs, as well as the risk of the orchestrator model misinterpreting the agent outputs.
 
 
 ### 3️⃣ Decentralised Voting MAS (Proposed)
