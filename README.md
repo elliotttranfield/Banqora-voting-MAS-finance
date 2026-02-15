@@ -25,7 +25,7 @@
 
 This repository accompanies the paper *Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications*. The work investigates how collective decision aggregation should be structured when deploying LLM-based multi-agent systems in high-stakes buy-side investment settings.
 
-Existing financial MAS frameworks commonly rely on centralised meta-model orchestrators to synthesise agent outputs. While effective for task decomposition, this approach introduces a structural vulnerability in that the final decision is ultimately determined by a single coordinating model, making the system sensitive to that model’s biases, hallucinations, and non-deterministic reasoning. Despite extensive research into agent collaboration, aggregation diversity in financial multi-agent decision-making remains limited.
+Existing financial MAS frameworks commonly rely on a meta-model approach, while being effective for task decomposition this approach introduces a limitation in the final decision aggregation stage. Despite extensive research into agent collaboration, aggregation diversity in financial multi-agent decision-making remains limited.
 
 This repository implements and evaluates the three architectures discussed in the paper under a standardised Company Selection Problem:
 
@@ -360,9 +360,6 @@ tools/
 ```    
 
 ---
-
-
-
 
 ## Acknowledgements
 
