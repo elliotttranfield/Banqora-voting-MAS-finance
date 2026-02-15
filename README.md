@@ -69,7 +69,11 @@ tools/
 
 ---
 
-## 🏗️ Architecture Comparison
+## Architectures
+
+![Architecture Diagram](images/SingleAgent.png)
+![Architecture Diagram](images/MetaModel.png)
+![Architecture Diagram](images/VotingModel.png)
 
 | Architecture | Aggregation Method | Limitations |
 |-------------|-------------------|----------------|
