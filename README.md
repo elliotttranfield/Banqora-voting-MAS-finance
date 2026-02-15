@@ -149,7 +149,7 @@ Our paper evaluates three distinct architectures for the company selection probl
 
 ### 1️⃣ Single-Agent Baseline
 
-![Single-Agent Architecture](images/SingleAgent.PNG)
+![Single-Agent Architecture](images/SingleAgentMethod.PNG)
 
 **Structure**  
 A single LLM evaluates each company independently using the full available feature set.
@@ -171,7 +171,7 @@ A single LLM evaluates each company independently using the full available featu
 
 ### 2️⃣ Centralised Meta-Model MAS
 
-![Meta-Model Architecture](images/MetaModel.PNG)
+![Meta-Model Architecture](images/MetaModelMethod.PNG)
 
 **Structure**  
 Multiple baseline analyst agents look at disjoint feature subsets.  
@@ -193,7 +193,7 @@ A central orchestrator agent aggregates their outputs.
 
 ### 3️⃣ Decentralised Voting MAS (Proposed)
 
-![Voting-Based Architecture](images/VotingModel.PNG)
+![Voting-Based Architecture](images/VotingMethod.PNG)
 
 **Structure**  
 Independent agents analyse partitioned feature subsets without inter-agent communication.
