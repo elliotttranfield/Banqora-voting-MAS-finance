@@ -31,31 +31,33 @@ This repository implements and evaluates three distinct architectures:
 2. **Centralized Meta-Model MAS** - Orchestrator-based aggregation (MoA pattern)
 3. **Decentralized Voting MAS** - Ranked-choice voting with Borda count aggregation (Proposed)
 
+---
+
 ##  Repository Structure
 
-your_project/
+root/
 ├── agents/
-│   ├── baseline_agent.py
-│   ├── orchstrator_agent.py           
-│   └── systemPrompts/
-│       ├── baselineAgentSystemPrompt.txt
-│       └── orchstratorAgentSytemPrompt.txt
-├── data/         
-│   ├── inputs/
-│   ├── outputs/          
-│   └── raw/
-│       ├── mappings.csv
-│       ├── prices_anonymized.csv
-│       └── quarterly_fundamentals_anonymized.csv
+│ ├── baseline_agent.py
+│ ├── orchestrator_agent.py
+│ └── systemPrompts/
+│ ├── baselineAgentSystemPrompt.txt
+│ └── orchestratorAgentSystemPrompt.txt
+├── data/
+│ ├── inputs/
+│ ├── outputs/
+│ └── raw/
+│ ├── mappings.csv
+│ ├── prices_anonymized.csv
+│ └── quarterly_fundamentals_anonymized.csv
 ├── pipelines/
-│   ├── load_dataMAS.py
-│   └── load_data.py               
+│ ├── load_dataMAS.py
+│ └── load_data.py
 ├── experiments/
-│   ├── singleAgent.py
-│   ├── meta_model.py      
-│   └── voting_model.py
+│ ├── singleAgent.py
+│ ├── meta_model.py
+│ └── voting_model.py
 └── tools/
-    └── tools.py      
+└── tools.py      
 
 ---
 
