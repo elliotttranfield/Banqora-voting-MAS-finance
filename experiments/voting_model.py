@@ -9,7 +9,7 @@ from autogen_agentchat.messages import TextMessage
 
 
 # =============================================================================
-# PYDANTIC OUTPUT SCHEMAS
+# PYDANTIC OUTPUT SCHEMAS (Ensures the agents output a ranked list as described in the paper)
 # =============================================================================
 
 class CompanyRanking(BaseModel):

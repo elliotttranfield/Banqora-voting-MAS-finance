@@ -9,7 +9,8 @@ from datetime import datetime
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "CoreInformation")
 
-WINNING_FILE = os.path.join(DATA_DIR, "Winning or Nah (1).csv")
+#loading in the mapping file to allow for variable noise companies(this amount is never exposed to agents) and the quartlery fundementals for these companies
+MAPPINGS_FILE = os.path.join(DATA_DIR, "mappings.csv")
 FUNDAMENTALS_FILE = os.path.join(DATA_DIR, "quarterly_fundamentals_anonymized.csv")
 
 # Columns that are redundant per quarterly record (already at company level)
@@ -19,21 +20,18 @@ ALLOWED_RANDOMS = [0, 10, 20, 30]
 
 
 def prepare_agent_data(num_randoms: int) -> dict:
-    """
-    Loads data, filters based on num_randoms, and structures it for agent consumption.
-    Pricing data is excluded — agents access it via tool calls.
-    """
-    if not os.path.exists(WINNING_FILE):
-        raise FileNotFoundError(f"Could not find {WINNING_FILE}")
+    """Loads quarterly fundamentals data, filters based on num_randoms, and structures it for SINGLE AGENT consumption."""
+    if not os.path.exists(MAPPINGS_FILE):
+        raise FileNotFoundError(f"Could not find {MAPPINGS_FILE}")
     if not os.path.exists(FUNDAMENTALS_FILE):
         raise FileNotFoundError(f"Could not find {FUNDAMENTALS_FILE}")
 
     # Load category file
-    df_winning = pd.read_csv(WINNING_FILE)
+    df_mappings = pd.read_csv(MAPPINGS_FILE)
 
     # Filter
-    gainers_losers = df_winning[df_winning['category'].isin(['gainer', 'loser'])].copy()
-    randoms = df_winning[df_winning['category'] == 'random'].copy()
+    gainers_losers = df_mappings[df_mappings['category'].isin(['gainer', 'loser'])].copy()
+    randoms = df_mappings[df_mappings['category'] == 'random'].copy()
 
     selected_randoms = pd.DataFrame()
     if num_randoms > 0:

@@ -233,7 +233,7 @@ Each method differs only in aggregation logic — data, noise, universe composit
 
 1. Load universe and perturbed dataset  
 2. Iterate through companies in batches (configurable, default batch size of 10)  
-3. Pass each batch's fundamentals as pretty-printed JSON to a single LLM instance; agents retrieve OHLCV data on demand via pricing tool calls  
+3. Pass each batch's fundamentals as structured JSON to a single LLM instance; agents retrieve OHLCV data on demand via pricing tool calls  
 4. Parse the agent's JSON response with up to 2 retries per batch on timeout or malformed output  
 5. Store predicted classification (Gainer / Loser) in a running summary; pass the last 20 results as lightweight cross-batch context to subsequent batches for threshold calibration  
 6. Exclude any unparseable or missing signals from results and log failed tickers separately for transparency

@@ -12,7 +12,7 @@ from autogen_ext.models.openai import OpenAIChatCompletionClient
 # =============================================================================
 from tools.tools import create_tools_factory
 
-# --- Model Client ---
+#creating the model_client object that is then used for creating an agent
 model_client = OpenAIChatCompletionClient(
     model="local-model",
     base_url="http://127.0.0.1:1234/v1",
@@ -93,23 +93,13 @@ def create_baseline_agent(name: str, companies_data: List[Dict[str, Any]]) -> As
 # MAS AGENT (for voting and meta-model methods, note both agents have the exact same tools and setup with only the systen prompt being adjusted to adjust to the assigned metrics)
 # =============================================================================
 
-def create_mas_agent(
-    name: str,
-    companies_data: List[Dict[str, Any]],
-    assigned_metrics: List[str],
-) -> AssistantAgent:
-    """
-    Creates a MAS worker agent with a system prompt tailored to its assigned metrics.
-    The prompt dynamically lists only the metrics this agent has access to and
-    instructs it to produce a ranked list rather than binary classifications.
-    
+def create_mas_agent(name: str, companies_data: List[Dict[str, Any]], assigned_metrics: List[str]) -> AssistantAgent:
+    """Creates a MAS worker agent with a system prompt tailored to its assigned metrics. 
+    The prompt dynamically lists only the metrics this agent has access to and instructs it to produce a ranked list of the companies based on the assigned metrics.
     Args:
         name: Agent name (e.g., "Voting_Agent_0")
-        companies_data: Pre-filtered company data for this agent
-        assigned_metrics: List of fundamental metric names assigned to this agent
-    
-    Raises:
-        ValueError: If companies_data or assigned_metrics is empty
+        companies_data: Pre-filtered company data for this agent that comes out of load_dataMAS.py
+        assigned_metrics: List of fundamental metric names assigned to this agent that comes out of load_dataMAS.py
     """
     if not companies_data:
         raise ValueError("companies_data is required. Agent cannot function without fundamental data.")

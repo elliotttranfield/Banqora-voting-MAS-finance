@@ -2,14 +2,11 @@ import pandas as pd
 import os
 from typing import Dict, Union, List, Any, Callable, Optional
 
-# Load once at module level
+# Loading the price csv into the file to create the price related tools
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data/raw")
 
-# We read prices globally as they are shared and read-only (not partitioned per agent usually, 
-# or if they are, we can move this too. For now keeping global as per instructions, only key fundamentals are partitioned).
-# Actually, the user prompts imply pricing is fetched via tools. 
-# We'll keep df_prices global for efficiency unless specific instructions say otherwise.
+
 _prices_path = os.path.join(DATA_DIR, "prices_anonymized.csv")
 if os.path.exists(_prices_path):
     df_prices = pd.read_csv(_prices_path)
@@ -19,14 +16,15 @@ else:
         "All pricing tools will fail. Check DATA_DIR path."
     )
 
+#tool factory used to allow concurrency and allows agents to have to only pass certain parts of data rather than entire set of data 
+#this is done by creating a local lookup dict for each agent which allows agents to not have to fight for a single global variable 
 def create_tools_factory(companies_data: List[Dict[str, Any]]) -> List[Callable]:
-    """
-    Creates a list of tool functions bound to the provided companies_data context.
-    This ensures that each agent operates on its own set of data (e.g. specific partitions).
-    """
-
     # Create a local lookup dict for this context
     _companies_context = {c['ticker']: c for c in companies_data}
+
+# =============================================================================
+# Tools for use on quartelry fundmentals
+# =============================================================================
 
     def _get_quarterly_data(ticker: str, date: str) -> Dict[str, Any]:
         """Helper: retrieve a single quarter's data for a ticker."""
@@ -51,13 +49,7 @@ def create_tools_factory(companies_data: List[Dict[str, Any]]) -> List[Callable]
 
 
     def ratio_calculator(ticker: str, date: str, ratios: Optional[List[str]] = None) -> Dict[str, Any]:
-        """
-        Calculates financial ratios at a specific quarter.
-        Args:
-            ticker: Company ticker
-            date: Quarter date (YYYY-MM-DD)
-            ratios: List of ratio names to calculate (optional)
-        """
+        """Calculates financial ratios at a specific quarter."""
         quarter_data = _get_quarterly_data(ticker, date)
         if not quarter_data:
             return {"error": f"No data found for {ticker} on {date}", "ticker": ticker, "date": date}
@@ -100,17 +92,7 @@ def create_tools_factory(companies_data: List[Dict[str, Any]]) -> List[Callable]
 
 
     def trend_analyser(ticker: str, metrics: Union[str, List[str]]) -> Dict[str, Any]:
-        """
-        Calculates QoQ and period growth rates for one or more metrics.
-
-        Args:
-            ticker: Company ticker (e.g., "SYNTH_001.US")
-            metrics: Single metric name (string) or list of metric names.
-                    e.g., "revenue" or ["revenue", "net_income", "free_cash_flow"]
-
-        Returns:
-            Dictionary with growth rates for each metric.
-        """
+        """Calculates QoQ and period growth rates for one or more metrics i.e. revenue or net income, then outputs a dict of the results."""
         quarters = _get_all_quarterly_data(ticker)
         if not quarters:
             return {"error": f"No data found for {ticker}", "ticker": ticker}
@@ -148,8 +130,9 @@ def create_tools_factory(companies_data: List[Dict[str, Any]]) -> List[Callable]
         
         return results
 
-    # Pricing tools need to be defined here too to be included in the list, even if they access global df_prices.
-    # This allows us to return a single list of tools.
+# =============================================================================
+# Price specific tools (NEED TO ADD get_price(ticker, date) method to this list)
+# =============================================================================
     
     def get_price_range(ticker: str, start_date: str, end_date: str) -> dict:
         """Returns OHLCV data for a ticker between two dates."""

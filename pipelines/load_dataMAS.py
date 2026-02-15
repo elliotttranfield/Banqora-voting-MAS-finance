@@ -10,7 +10,8 @@ from typing import List, Dict, Any
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "CoreInformation")
 
-WINNING_FILE = os.path.join(DATA_DIR, "Winning or Nah (1).csv")
+#loading in the mapping file to allow for variable noise companies(this amount is never exposed to agents) and the quartlery fundementals for these companies
+MAPPINGS_FILE = os.path.join(DATA_DIR, "mappings.csv")
 FUNDAMENTALS_FILE = os.path.join(DATA_DIR, "quarterly_fundamentals_anonymized.csv")
 
 EXCLUDE_COLS = {'ticker', 'isin', 'company_name'}
@@ -19,8 +20,7 @@ ALLOWED_RANDOMS = [0, 10, 20, 30]
 N_AGENTS = 5
 
 # =============================================================================
-# Fundamental metrics available in quarterly data (update to match your CSV)
-# 'date' is always retained — it is not partitioned.
+# Fundamental metrics that are available in quarterly data (eps and eps diluted are exluded as they where all empty :/ )
 # =============================================================================
 
 FUNDAMENTAL_METRICS = [
@@ -52,7 +52,7 @@ ALWAYS_KEEP = {"date"}
 
 
 # =============================================================================
-# Metric partitioning and filtering
+# Metric partitioning and filtering (this is done so that each agent has a different subset of metrics)
 # =============================================================================
 
 def partition_metrics(n_agents: int, seed: int = None) -> List[List[str]]:
@@ -102,20 +102,17 @@ def filter_company_data(
 # =============================================================================
 
 def prepare_mas_data(num_randoms: int, n_agents: int = N_AGENTS, seed: int = 42) -> dict:
-    """
-    Loads CSVs, selects companies, partitions metrics, and outputs a single
-    structure with pre-filtered datasets for each sub-agent.
-    """
-    if not os.path.exists(WINNING_FILE):
-        raise FileNotFoundError(f"Could not find {WINNING_FILE}")
+    """Loads CSVs, selects companies, partitions metrics, and outputs a single structure with pre-filtered datasets for each sub-agent."""
+    if not os.path.exists(MAPPINGS_FILE):
+        raise FileNotFoundError(f"Could not find {MAPPINGS_FILE}")
     if not os.path.exists(FUNDAMENTALS_FILE):
         raise FileNotFoundError(f"Could not find {FUNDAMENTALS_FILE}")
 
     # --- Load and select companies (same logic as load_data.py) ---
-    df_winning = pd.read_csv(WINNING_FILE)
+    df_mappings = pd.read_csv(MAPPINGS_FILE)
 
-    gainers_losers = df_winning[df_winning['category'].isin(['gainer', 'loser'])].copy()
-    randoms = df_winning[df_winning['category'] == 'random'].copy()
+    gainers_losers = df_mappings[df_mappings['category'].isin(['gainer', 'loser'])].copy()
+    randoms = df_mappings[df_mappings['category'] == 'random'].copy()
 
     selected_randoms = pd.DataFrame()
     if num_randoms > 0:

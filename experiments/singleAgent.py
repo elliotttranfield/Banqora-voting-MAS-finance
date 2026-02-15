@@ -9,7 +9,7 @@ from autogen_agentchat.messages import TextMessage
 
 
 # =============================================================================
-# PYDANTIC OUTPUT SCHEMA'S
+# PYDANTIC OUTPUT SCHEMA'S (forces agents outputs to be simple a list of "GAINER" or "LOSER")
 # =============================================================================
 
 class CompanySignal(BaseModel):
@@ -36,7 +36,7 @@ AGENT_TIMEOUT_SECONDS = 300  # 5 minutes per batch
 
 
 # =============================================================================
-# RUNTime logic
+# LOADING DATA
 # =============================================================================
 
 def load_dataset(input_file: str) -> dict:
@@ -45,9 +45,13 @@ def load_dataset(input_file: str) -> dict:
 
 
 def chunk_companies(companies: list, batch_size: int) -> list:
-    """Splits company list into batches."""
+    """Splits company list into batches to accomodate for restritions created by tight context window."""
     return [companies[i:i + batch_size] for i in range(0, len(companies), batch_size)]
 
+
+# =============================================================================
+# PROMPTING
+# =============================================================================
 
 def build_batch_prompt(batch: list, additional_context: str = "") -> str:
     """
@@ -72,6 +76,9 @@ You MUST include a signal for every company above. Signal must be exactly "GAINE
 """
     return prompt
 
+# =============================================================================
+# RUNTIME logic
+# =============================================================================
 
 def parse_agent_response(content: str, batch: list) -> Tuple[List[CompanySignal], bool]:
     """
@@ -110,12 +117,7 @@ def parse_agent_response(content: str, batch: list) -> Tuple[List[CompanySignal]
 
 
 def resolve_unknowns(signals: List[CompanySignal]) -> Tuple[List[CompanySignal], List[str]]:
-    """
-    Separates valid signals from unresolvable ones.
-    
-    Returns:
-        Tuple of (valid_signals, failed_tickers)
-    """
+    """ Separates valid signals from unresolvable ones then returns a tuple of (valid_signals, failed_tickers)"""
     valid = []
     failed = []
     for s in signals:
