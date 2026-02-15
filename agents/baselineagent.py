@@ -7,6 +7,10 @@ from datetime import date
 from autogen_agentchat.agents import AssistantAgent
 from autogen_agentchat.messages import TextMessage
 from autogen_ext.models.openai import OpenAIChatCompletionClient
+
+# =============================================================================
+# CONFIGURATION (model client, today, system prompt, tools etc)
+# =============================================================================
 from tools.tools import (
     ratio_calculator,
     trend_analyser,
@@ -14,10 +18,8 @@ from tools.tools import (
     get_returns,
     get_52w_stats,
     compare_performance,
+    set_companies_context,
 )
-# =============================================================================
-# CONFIGURATION
-# =============================================================================
 
 # Configure the model client for local LLM
 model_client = OpenAIChatCompletionClient(
@@ -35,19 +37,34 @@ model_client = OpenAIChatCompletionClient(
 # Get current date for the system prompt
 today = date.today().strftime("%Y-%m-%d")
 
+
+prompt_file = Path(__file__).parent / "systemPrompts" / "baselineAgentSystemPrompt.txt"
+with open(prompt_file, "r", encoding="utf-8") as f:
+    system_prompt = f.read().format(today=today)
+
 # =============================================================================
 # BASELINE AGENT TEMPLATE
 # =============================================================================
 
-prompt_file = Path(__file__).parent / "systemPrompts" / "baselineAgentSystemPrompt.txt"
-with open(prompt_file, "r", encoding="utf-8") as f:
-    system_prompt = f.read()
-
-def create_baseline_agent(name: str) -> AssistantAgent:
-    """Creates a worker agent using the baseline configuration and tools."""
+def create_baseline_agent(name: str, companies_data: List[Dict[str, Any]]) -> AssistantAgent:
+    """
+    Creates a worker agent using the baseline configuration and tools.
+    
+    Args:
+        name: Agent name
+        companies_data: Structured company data from data loader (REQUIRED)
+    
+    Raises:
+        ValueError: If companies_data is None or empty
+    """
+    if not companies_data:
+        raise ValueError("companies_data is required. Agent cannot function without fundamental data.")
+    
+    set_companies_context(companies_data)
+    
     return AssistantAgent(
         name=name,
         model_client=model_client,
-        system_message=BASELINE_SYSTEM_MESSAGE + "\n\nYOU HAVE TOOLS: Use `ratio_calculator`, `trend_analyser`, `get_price_range`, `get_returns`, `get_52w_stats`, and `compare_performance` to assist your analysis.",
+        system_message=system_prompt,
         tools=[ratio_calculator, trend_analyser, get_price_range, get_returns, get_52w_stats, compare_performance],
     )
