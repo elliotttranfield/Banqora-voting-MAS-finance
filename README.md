@@ -193,28 +193,12 @@ Independent agents analyse partitioned feature subsets without inter-agent commu
 \]
 - Aggregation performed using Borda count voting
 Scores are assigned to each company using the following:
-\[
-\text{Score}(c) = \sum_{i=1}^{n} (m - r_i(c))
-\]
 
-\[
-\begin{aligned}
-m &= \text{number of companies in the universe} \\
-r_i(c) &= \text{rank assigned to company based on investibility } c \text{ by agent } i
-\end{aligned}
-\]
-Borda Score table is then calcualted 
-\[
-\begin{array}{c|cccc}
- & \text{SYNTH\_001} & \text{SYNTH\_002} & \text{SYNTH\_003} & \text{SYNTH\_004} \\
-\hline
-\text{Agent 1} & 3 & 1 & 2 & 0 \\
-\text{Agent 2} & 1 & 2 & 3 & 0 \\
-\text{Agent 3} & 2 & 3 & 1 & 0 \\
-\hline
-\textbf{Total} & 6 & 6 & 6 & 0 \\
-\end{array}
-\]
+The Borda score for company $c$ is defined as 
+$\mathrm{Score}(c) = \sum_{i=1}^{n} (m - r_i(c))$, 
+where $m$ is the number of companies in the universe and $r_i(c)$ is the rank assigned to company $c$ by agent $i$.
+
+These scores are then added across all agents to produce a final ranking of companies.
 
 - No model synthesises reasoning text across agents  
 
