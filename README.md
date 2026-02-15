@@ -11,7 +11,6 @@
 - [Overview](#overview)
 - [Repository Structure](#repository-structure)
 - [Architecture Comparison](#architecture-comparison)
-- [Experimental Setup](#experimental-setup)
 - [Results](#results)
 - [Acknowledgements](#acknowledgements)
 - [Citation](#citation)
@@ -67,15 +66,6 @@ experiments/
 tools/
 └── tools.py
 ```    
-
----
-
-## ✨ Key Contributions
-
-- **Novel Aggregation Method**: First application of ranked-choice voting (Borda count) for financial multi-agent decision aggregation, eliminating meta-model bottlenecks
-- **Robustness Analysis**: Systematic evaluation of noise resistance (0-30 distractor companies) and missing data scenarios
-- **Empirical Validation**: Demonstrates that decentralized voting outperforms dictatorial orchestration on company selection tasks
-- **Modular Framework**: Standardized base agent design enabling fair comparison across coordination strategies
 
 ---
 
