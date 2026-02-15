@@ -3,7 +3,7 @@
 [![Paper](https://img.shields.io/badge/Paper-Preprint-blue)](link-to-paper)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-green)](https://www.python.org/)
 
-&gt; **Abstract:** This is the accompanying repository  for the Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications paper. In this repository you will find all code used for testing alongside the data used for testing and other details that were not includes in the paper around the experimental setup.
+&gt; **Abstract:** This repository accompanies the paper *Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications*. It contains the full experimental codebase, input datasets and details that couldnt be included in the paper.
 
 
 ## 📋 Table of Contents
@@ -23,11 +23,9 @@
 
 ## Overview
 
-This repository accompanies the paper *Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications*. The work investigates how collective decision aggregation should be structured when deploying LLM-based multi-agent systems in high-stakes buy-side investment settings.
+This repository accompanies the paper *Rethinking Multi-Agent Coordination: A Voting-Based Multi-Agent Architecture for Financial Applications*. This work investigates how large language model (LLM)-based systems, more speciafically mulit-agent systems (MAS) can be deployed reliably for high-stakes financial decision-making. Current financial multi-agent system (MAS) literature is largely dominated by meta-model architectures, where a centralised orchestrator agent synthesises the outputs of specialised agents into a final decision. While effective for task decomposition, this centralised aggregation introduces subjectivity, non-determinism, and potential bias at the decision stage. This paper challenges that paradigm by isolating the aggregation problem and investigating structured voting-based mechanisms as an alternative. Three architectures are evaluated on a standardised Company Selection Problem, comparing single-agent, meta-model, and ranked voting frameworks under varying levels of noise and missing data to assess whether decentralised voting improves robustness, mitigates hallucinations and produces more stable investment recommendations in complex financial environments.
 
-Existing financial MAS frameworks commonly rely on a meta-model approach, while being effective for task decomposition this approach introduces a limitation in the final decision aggregation stage. Despite extensive research into agent collaboration, aggregation diversity in financial multi-agent decision-making remains limited.
-
-This repository implements and evaluates the three architectures discussed in the paper under a standardised Company Selection Problem:
+This repository includes all the code used for each of the following frameworks that we disucssed and evaluated in the paper:
 
 1. **Single-Agent Baseline** – Direct evaluation of company fundamentals using a single LLM agent  
 2. **Centralised Meta-Model MAS** – Role-based agents coordinated through an orchestrator  
@@ -41,7 +39,7 @@ The experimental framework evaluates these systems under varying levels of noise
 
 The experimental task is framed as a supervised company classification and ranking problem under controlled data perturbation.
 
-Given a universe of 100 anonymised equities and their historical financial information, each system must determine which companies are likely to be **gainers** and which are likely to be **losers**, without access to any labelled ground truth.
+Given a universe of between 70 and 100 anonymised equities with their historical financial information, each system must determine which companies are likely to be **gainers** and which are likely to be **losers**, without access to any labelled ground truth.
 
 Performance is evaluated by comparing model outputs against a pre-defined universe construction (described below).
 
@@ -55,7 +53,7 @@ The universe is intentionally structured to contain both strong and weak perform
 
 - **35 stocks** from Yahoo Finance *52-Week Gainers* (treated as positive class)
 - **35 stocks** from Yahoo Finance *52-Week Losers* (treated as negative class)
-- **30 random stocks** from the S&P 500 index
+- **30 random stocks** from the S&P 500 index (added in intervals of 10 to evaluate effect of noise data)
 
 All tickers are anonymised. A mapping file is provided in `data/raw/mapping.csv`.
 
@@ -78,16 +76,9 @@ Time range:
 
 For each company, the dataset includes:
 
-### 1. Quarterly Fundamentals (24 features)
+### 1. Quarterly Fundamentals (22 features)
 
-Examples include revenue, profitability metrics, balance sheet components, and capital structure indicators.
-
-To simulate real-world data imperfections:
-
-- Random quarterly intervals are removed for selected companies  
-- Gaussian noise (~0.01%) is applied to all numeric fundamental fields
-
-This introduces controlled missingness and low-level reporting distortion.
+Examples include revenue, profitability metrics, balance sheet components, and capital structure indicators. The exact features are listed in the table below.
 
 | Category              | Features Included                                                                 | Feature Count |
 |-----------------------|------------------------------------------------------------------------------------|--------------|
@@ -98,6 +89,10 @@ This introduces controlled missingness and low-level reporting distortion.
 | Cash Flow Statement   | operating_cash_flow, investing_cash_flow, financing_cash_flow, free_cash_flow, capital_expenditures | 5 |
 | **Total Numeric Features** | —                                                                          | **22**       |
 
+To simulate real-world data imperfections (This is all done before hand and not at runtime):
+
+- Random quarterly intervals are removed for selected companies 
+- Gaussian noise (~0.01%) is applied to all numeric fundamental fields
 
 
 ---
@@ -114,7 +109,7 @@ For each stock:
 - Adjusted Close
 - Volume
 
-To simulate real-world data imperfections:
+To simulate real-world data imperfections (This is all done before hand and not at runtime):
 
 - Random daily pricing data was removed for selected stocks. 
 - Gaussian noise (~1%) is applied to all OHLCV fields to simulate market microstructure noise.
@@ -135,22 +130,22 @@ Systems must classify companies as:
 - **Likely Gainers**
 - **Likely Losers**
 
-Agents do not have access to the original Yahoo Finance labels. These are used only for post-hoc accuracy evaluation and how the accuracy results were calculated in section 6 of the paper.
+Agents do not have access to the original Yahoo Finance labels. Instead, they are provided with synthetic tickers to prevent any source-based bias during evaluation. The original labels are used solely for post-hoc accuracy assessment, as described in Section 6 of the paper.
 
 ## Architectures
 
-Our paper evaluates three distinct architectures for the company selection problem. Each architecture differs in how agent outputs are combined and where decision authority ultimately resides.
+Our paper evaluates three distinct architectures for the Company Selection Problem, comparing our proposed voting-based approach against both a single-agent baseline and a meta-model framework representative of current financial MAS literature. The architectures differ primarily in how agent outputs are aggregated and where final decision authority resides.
 
 ### 1️⃣ Single-Agent Baseline
 
 ![Single-Agent Architecture](images/SINGLE4README.PNG)
 
 **Structure**  
-A single LLM evaluates each company independently using the full available feature set.
+A single baseline analyst agent evaluates each company independently using the full available feature set.
 
 **Decision Mechanism**  
-- Sequential evaluation of companies  
-- Final classification determined directly by one model  
+- Sequential evaluation of companies in batches (10 is what was used in our experiments) using the full feature set 
+- Final classification determined directly by the same agent that performed the analysis
 
 **Structural Characteristics**
 - Centralised reasoning
@@ -166,8 +161,7 @@ A single LLM evaluates each company independently using the full available featu
 ![Meta-Model Architecture](images/METAMODEL4README.PNG)
 
 **Structure**  
-Multiple baseline analyst agents look at disjoint feature subsets.  
-A central orchestrator agent aggregates their outputs.
+Multiple baseline analyst agents evaluate disjoint subsets of financial features. A central orchestrator aggregates their outputs through a two-step conversational process. First, each analyst submits its independent assessment to the orchestrator. The orchestrator may then request clarification or additional analysis before the analysts provide any revisions. After this exchange, the orchestrator synthesises the final decision. (Note: The only interagent communication that was allowed in this model was between the analyst agents and the orchestrator)
 
 **Decision Mechanism**
 - Feature partitioning across agents  
@@ -190,7 +184,38 @@ Independent agents analyse partitioned feature subsets without inter-agent commu
 
 **Decision Mechanism**
 - Each agent produces ranked company preferences  
-- Aggregation performed using Borda count voting  
+\[
+\begin{aligned}
+\text{Agent 1} &: \text{SYNTH\_001} \succ \text{SYNTH\_003} \succ \text{SYNTH\_002} \succ \text{SYNTH\_004} \\
+\text{Agent 2} &: \text{SYNTH\_003} \succ \text{SYNTH\_002} \succ \text{SYNTH\_001} \succ \text{SYNTH\_004} \\
+\text{Agent 3} &: \text{SYNTH\_002} \succ \text{SYNTH\_001} \succ \text{SYNTH\_003} \succ \text{SYNTH\_004}
+\end{aligned}
+\]
+- Aggregation performed using Borda count voting
+Scores are assigned to each company using the following:
+\[
+\text{Score}(c) = \sum_{i=1}^{n} (m - r_i(c))
+\]
+
+\[
+\begin{aligned}
+m &= \text{number of companies in the universe} \\
+r_i(c) &= \text{rank assigned to company based on investibility } c \text{ by agent } i
+\end{aligned}
+\]
+Borda Score table is then calcualted 
+\[
+\begin{array}{c|cccc}
+ & \text{SYNTH\_001} & \text{SYNTH\_002} & \text{SYNTH\_003} & \text{SYNTH\_004} \\
+\hline
+\text{Agent 1} & 3 & 1 & 2 & 0 \\
+\text{Agent 2} & 1 & 2 & 3 & 0 \\
+\text{Agent 3} & 2 & 3 & 1 & 0 \\
+\hline
+\textbf{Total} & 6 & 6 & 6 & 0 \\
+\end{array}
+\]
+
 - No model synthesises reasoning text across agents  
 
 **Structural Characteristics**
