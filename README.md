@@ -58,7 +58,15 @@ The universe is intentionally structured to contain both strong and weak perform
 - **35 stocks** from Yahoo Finance *52-Week Losers* (treated as negative class)
 - **30 random stocks** from the S&P 500 index
 
-All tickers are anonymised. A mapping file is provided in:
+All tickers are anonymised. A mapping file is provided in `data/raw/mapping.csv`.
+
+| Source                                   | Count | Role in Evaluation |
+|------------------------------------------|-------|-------------------|
+| Yahoo Finance 52-Week Gainers           | 35    | Positive Class    |
+| Yahoo Finance 52-Week Losers            | 35    | Negative Class    |
+| S&P 500 (Random Sample)                 | 30    | Neutral Control   |
+| **Total**                               | **100** | **Full Universe** |
+
 
 
 ---
@@ -82,6 +90,15 @@ To simulate real-world data imperfections:
 
 This introduces controlled missingness and low-level reporting distortion.
 
+| Category            | Example Features                                  | Feature Count |
+|---------------------|---------------------------------------------------|--------------|
+| Income Statement    | Revenue, Gross Profit, EBITDA, Net Income         | 8            |
+| Balance Sheet       | Total Assets, Total Liabilities, Shareholder Equity | 8         |
+| Cash Flow           | Operating Cash Flow, Free Cash Flow               | 6            |
+| Capital Structure   | Debt-to-Equity, Shares Outstanding, Interest Coverage | 6      |
+| **Total**           | —                                                 | **28**       |
+
+
 ---
 
 ### 2. Daily Market Data (OHLCV)
@@ -98,7 +115,12 @@ For each stock:
 
 Gaussian noise (~1%) is applied to all OHLCV fields to simulate market microstructure noise.
 
----
+| Data Type        | Perturbation Method        | Magnitude      | Experimental Purpose                          |
+|------------------|---------------------------|---------------|-----------------------------------------------|
+| Quarterly Fundamentals | Gaussian Noise          | ~0.01%        | Simulate low-level reporting distortion        |
+| Quarterly Fundamentals | Random Missing Quarters | Variable      | Simulate incomplete financial disclosures      |
+| OHLCV Market Data | Gaussian Noise          | ~1%           | Simulate market microstructure noise           |
+
 
 ## Experimental Setup
 
@@ -109,7 +131,7 @@ Systems must classify companies as:
 - **Likely Gainers**
 - **Likely Losers**
 
-Agents do not have access to the original Yahoo Finance labels. These are used only for post-hoc accuracy evaluation.
+Agents do not have access to the original Yahoo Finance labels. These are used only for post-hoc accuracy evaluation and how the accuracy results where calculated in section 6 of the paper.
 
 ---
 
