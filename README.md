@@ -15,7 +15,6 @@
 - [Experimental Setup](#experimental-setup)
 - [Results Summary](#results-summary)
 - [Repository Structure](#repository-structure)
-- [Reproducibility](#reproducibility)
 - [Acknowledgements](#acknowledgements)
 - [Citation](#citation)
 
@@ -139,17 +138,13 @@ Systems must classify companies as:
 
 Agents do not have access to the original Yahoo Finance labels. These are used only for post-hoc accuracy evaluation and how the accuracy results were calculated in section 6 of the paper.
 
----
-
 ## Architectures
 
 Our paper evaluates three distinct architectures for the company selection problem. Each architecture differs in how agent outputs are combined and where decision authority ultimately resides.
 
----
-
 ### 1️⃣ Single-Agent Baseline
 
-![Single-Agent Architecture](images/SingleAgentMethod.PNG)
+![Single-Agent Architecture](images/SINGLE4README.PNG)
 
 **Structure**  
 A single LLM evaluates each company independently using the full available feature set.
@@ -167,11 +162,9 @@ A single LLM evaluates each company independently using the full available featu
 - Context window constraints  
 - Systematic reasoning errors cannot be mitigated  
 
----
-
 ### 2️⃣ Centralised Meta-Model MAS
 
-![Meta-Model Architecture](images/MetaModelMethod.PNG)
+![Meta-Model Architecture](images/METAMODEL4README.PNG)
 
 **Structure**  
 Multiple baseline analyst agents look at disjoint feature subsets.  
@@ -189,11 +182,9 @@ A central orchestrator agent aggregates their outputs.
 - Single-point-of-failure at orchestration layer  
 - Coordination drift if meta-model misinterprets agent outputs  
 
----
-
 ### 3️⃣ Decentralised Voting MAS (Proposed)
 
-![Voting-Based Architecture](images/VotingMethod.PNG)
+![Voting-Based Architecture](images/Voting.PNG)
 
 **Structure**  
 Independent agents analyse partitioned feature subsets without inter-agent communication.
@@ -211,7 +202,6 @@ Independent agents analyse partitioned feature subsets without inter-agent commu
 **Primary Limitation**
 - Sensitivity to voting-theoretic properties (e.g., IIA effects under noise)
 
----
 
 ## Comparative Summary
 
@@ -227,7 +217,6 @@ Independent agents analyse partitioned feature subsets without inter-agent commu
 All architectures are executed under a controlled and standardised evaluation pipeline.  
 Each method differs only in reasoning topology and aggregation logic — data, noise, and universe composition remain constant.
 
----
 
 ### 1️⃣ Single-Agent Baseline
 
@@ -251,8 +240,6 @@ Each method differs only in reasoning topology and aggregation logic — data, n
 All decision authority resides in one model instance.  
 Systematic reasoning bias propagates directly to final outputs.
 
----
-
 ### 2️⃣ Centralised Meta-Model MAS
 
 **Execution Flow**
@@ -275,7 +262,6 @@ Systematic reasoning bias propagates directly to final outputs.
 Although reasoning is decentralised, aggregation authority is centralised.  
 The orchestrator acts as a decision bottleneck.
 
----
 
 ### 3️⃣ Decentralised Voting MAS (Proposed)
 
@@ -317,18 +303,7 @@ The experimental universe was expanded incrementally:
 
 - The 70 clean companies consist of 35 gainers and 35 losers.
 - Additional companies are drawn from the neutral S&P 500 subset.
-- These neutral additions act as structured noise in the ranking task.
-
-### Randomisation Control
-
-To prevent positional or ordering bias:
-
-- Company order was randomised for each experimental run.
-- Noisy companies were **not appended to the end** of the universe.
-- Ranking evaluation was performed on shuffled universes.
-
-This ensures performance degradation (if observed) is attributable to aggregation robustness rather than ordering artefacts.
-
+- These neutral additions act as structured noise in the ranking task and where **not appended to the end** of the universe.
 
 ## Evaluation Protocol
 
