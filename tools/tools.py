@@ -1,106 +1,156 @@
 import pandas as pd
 import os
-from typing import Dict, Union
+from typing import Dict, Union, List, Any
 
 # Load once at module level
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data/raw")
 
-df_fundamentals = pd.read_csv(os.path.join(DATA_DIR, "quarterly_fundamentals_anonymized.csv"))
 df_prices = pd.read_csv(os.path.join(DATA_DIR, "prices_anonymized.csv"))
 
+# =============================================================================
+# Tools for agents to use on quanterly fundemantals how they see fit (We expose quaterly fundamental data to agents as an input so these tools do not require loading in the CSV)
+# =============================================================================
 
-def ratio_calculator(ticker: str, date: str) -> Dict[str, Union[float, str]]:
+# Global context: will be set by agent with companies data
+_companies_context = None
+
+def set_companies_context(companies_data: List[Dict[str, Any]]):
     """
-    Calculates key financial ratios for a company at a given quarter.
-
+    Set the global context with structured company data from agent.
+    
     Args:
-        ticker: Company ticker (e.g., "SYNTH_001.US")
-        date: Quarter end date (e.g., "2024-09-30")
-
-    Returns:
-        Dictionary of calculated ratios.
+        companies_data: List of company dicts with structure:
+            {
+                "ticker": "SYNTH_001.US",
+                "company_name": "Company Name",
+                "quarterly_fundamentals": [
+                    {"date": "2024-12-31", "revenue": 1000, ...},
+                    ...
+                ]
+            }
     """
-    row = df_fundamentals[
-        (df_fundamentals['ticker'] == ticker) &
-        (df_fundamentals['date'] == date)
-    ]
-    if row.empty:
-        return {"error": "No data found"}
+    global _companies_context
+    _companies_context = {c['ticker']: c for c in companies_data}
 
-    row = row.iloc[0]
+
+def _get_quarterly_data(ticker: str, date: str) -> Dict[str, Any]:
+    """Helper: retrieve a single quarter's data for a ticker."""
+    if _companies_context is None or ticker not in _companies_context:
+        return {}
+    
+    company = _companies_context[ticker]
+    for quarter in company['quarterly_fundamentals']:
+        if quarter.get('date') == date:
+            return quarter
+    return {}
+
+
+def _get_all_quarterly_data(ticker: str) -> List[Dict[str, Any]]:
+    """Helper: retrieve all quarters for a ticker, sorted by date."""
+    if _companies_context is None or ticker not in _companies_context:
+        return []
+    
+    company = _companies_context[ticker]
+    quarters = company['quarterly_fundamentals']
+    return sorted(quarters, key=lambda q: q.get('date', ''))
+
+
+def ratio_calculator(ticker: str, date: str, ratios: List[str] = None) -> Dict[str, Any]:
+    """..."""
+    quarter_data = _get_quarterly_data(ticker, date)
+    if not quarter_data:
+        return {"error": f"No data found for {ticker} on {date}", "ticker": ticker, "date": date}
+
     results = {"ticker": ticker, "date": date}
-
-    rev = row.get('revenue')
-    net_inc = row.get('net_income')
-    assets = row.get('total_assets')
-    equity = row.get('total_stockholder_equity')
-    liabilities = row.get('total_liabilities')
-    curr_assets = row.get('total_current_assets')
-    curr_liab = row.get('total_current_liabilities')
-
-    if rev and net_inc:
-        results['profit_margin'] = net_inc / rev
-    else:
-        results['profit_margin'] = "N/A"
-
-    if net_inc and equity and equity != 0:
-        results['roe'] = net_inc / equity
-    else:
-        results['roe'] = "N/A"
-
-    if net_inc and assets and assets != 0:
-        results['roa'] = net_inc / assets
-    else:
-        results['roa'] = "N/A"
-
-    if liabilities and equity and equity != 0:
-        results['debt_to_equity'] = liabilities / equity
-    else:
-        results['debt_to_equity'] = "N/A"
-
-    if curr_assets and curr_liab and curr_liab != 0:
-        results['current_ratio'] = curr_assets / curr_liab
-    else:
-        results['current_ratio'] = "N/A"
-
+    
+    all_ratios = {
+        "profit_margin": lambda d: d['net_income'] / d['revenue'] 
+            if d.get('revenue') and d.get('net_income') else None,
+        "gross_margin": lambda d: d['gross_profit'] / d['revenue'] 
+            if d.get('revenue') and d.get('gross_profit') else None,
+        "roe": lambda d: d['net_income'] / d['total_stockholder_equity'] 
+            if d.get('total_stockholder_equity') and d['total_stockholder_equity'] != 0 and d.get('net_income') else None,
+        "roa": lambda d: d['net_income'] / d['total_assets'] 
+            if d.get('total_assets') and d['total_assets'] != 0 and d.get('net_income') else None,
+        "debt_to_equity": lambda d: d['total_liabilities'] / d['total_stockholder_equity'] 
+            if d.get('total_stockholder_equity') and d['total_stockholder_equity'] != 0 and d.get('total_liabilities') else None,
+        "current_ratio": lambda d: d['total_current_assets'] / d['total_current_liabilities'] 
+            if d.get('total_current_liabilities') and d['total_current_liabilities'] != 0 and d.get('total_current_assets') else None,
+        "asset_turnover": lambda d: d['revenue'] / d['total_assets'] 
+            if d.get('total_assets') and d['total_assets'] != 0 and d.get('revenue') else None,
+        "fcf_margin": lambda d: d['free_cash_flow'] / d['revenue'] 
+            if d.get('revenue') and d.get('free_cash_flow') else None,
+    }
+    
+    ratios_to_calc = ratios if ratios else list(all_ratios.keys())
+    
+    for ratio_name in ratios_to_calc:
+        if ratio_name not in all_ratios:
+            results[ratio_name] = "N/A (unknown ratio)"
+            continue
+        
+        try:
+            value = all_ratios[ratio_name](quarter_data)
+            results[ratio_name] = value if value is not None else "N/A (missing data)"
+        except (KeyError, TypeError, ZeroDivisionError):
+            results[ratio_name] = "N/A (missing data)"
+    
     return results
 
 
-def trend_analyser(ticker: str, metric: str) -> dict:
+def trend_analyser(ticker: str, metrics: Union[str, List[str]]) -> Dict[str, Any]:
     """
-    Calculates QoQ growth rates for a specific metric.
+    Calculates QoQ and period growth rates for one or more metrics.
 
     Args:
         ticker: Company ticker (e.g., "SYNTH_001.US")
-        metric: Fundamental metric name (e.g., "revenue", "net_income")
+        metrics: Single metric name (string) or list of metric names.
+                e.g., "revenue" or ["revenue", "net_income", "free_cash_flow"]
 
     Returns:
-        Dictionary with growth rates.
+        Dictionary with growth rates for each metric.
     """
-    comp = df_fundamentals[df_fundamentals['ticker'] == ticker].sort_values('date')
-    values = comp[metric].dropna().tolist()
-
-    if len(values) < 2:
-        return {"error": "Not enough data points for trend analysis"}
-
-    results = {"ticker": ticker, "metric": metric}
-
-    latest = values[-1]
-    prev = values[-2]
-
-    if prev != 0:
-        results['latest_qoq_growth'] = (latest - prev) / abs(prev)
-    else:
-        results['latest_qoq_growth'] = "N/A (Div by Zero)"
-
-    if len(values) > 2:
-        if values[0] != 0:
-            results['total_period_growth'] = (latest - values[0]) / abs(values[0])
+    quarters = _get_all_quarterly_data(ticker)
+    if not quarters:
+        return {"error": f"No data found for {ticker}", "ticker": ticker}
+    
+    if isinstance(metrics, str):
+        metrics = [metrics]
+    
+    results = {"ticker": ticker}
+    
+    for metric in metrics:
+        metric_results = {}
+        values = [q.get(metric) for q in quarters if q.get(metric) is not None]
+        
+        if len(values) < 2:
+            metric_results["error"] = f"Not enough data points for {metric}"
         else:
-            results['total_period_growth'] = "N/A (Start is Zero)"
-
+            latest = values[-1]
+            prev = values[-2]
+            
+            # Latest QoQ growth
+            if prev != 0:
+                metric_results['latest_qoq_growth'] = (latest - prev) / abs(prev)
+            else:
+                metric_results['latest_qoq_growth'] = None
+            
+            # Total period growth
+            if values[0] != 0:
+                metric_results['total_period_growth'] = (latest - values[0]) / abs(values[0])
+            else:
+                metric_results['total_period_growth'] = None
+            
+            metric_results['data_points'] = len(values)
+        
+        results[metric] = metric_results
+    
     return results
+
+# =============================================================================
+# Pricing Tools (This reads directly from the df as we never expose the RAW pricing data to the agents for context window efficency)
+# =============================================================================
 
 
 def get_price_range(ticker: str, start_date: str, end_date: str) -> dict:
