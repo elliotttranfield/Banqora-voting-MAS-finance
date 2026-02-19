@@ -9,7 +9,7 @@ from autogen_agentchat.messages import TextMessage
 
 
 # =============================================================================
-# PYDANTIC OUTPUT SCHEMAS (Ensures the agents output a ranked list as described in the paper)
+# PYDANTIC OUTPUT SCHEMAS
 # =============================================================================
 
 class CompanyRanking(BaseModel):
@@ -58,16 +58,13 @@ AGENT_TIMEOUT_SECONDS = 300  # 5 minutes per agent
 
 
 # =============================================================================
-# LOADING DATA
+# CORE FUNCTIONS
 # =============================================================================
 
 def load_dataset(input_file: str) -> dict:
     with open(input_file, 'r') as f:
         return json.load(f)
 
-# =============================================================================
-# PROMPTING
-# =============================================================================
 
 def build_ranking_prompt(companies_data: List[Dict]) -> str:
     """
@@ -164,9 +161,7 @@ def parse_ranking_response(
 
     return final_rankings, issues
 
-# =============================================================================
-# BORDA COUNT SCORING
-# =============================================================================
+
 def compute_borda_scores(
     all_rankings: Dict[int, List[CompanyRanking]],
     n_companies: int,
@@ -239,7 +234,7 @@ def apply_threshold(
 
 
 # =============================================================================
-# MAIN RUNTIME LOGIC
+# MAIN RUNNER
 # =============================================================================
 
 async def run_voting_mas(
@@ -298,6 +293,7 @@ async def run_voting_mas(
                     name=agent_name,
                     companies_data=companies_data,
                     assigned_metrics=assigned_metrics,
+                    task="voting",
                 )
 
                 prompt = build_ranking_prompt(companies_data)
@@ -472,7 +468,3 @@ if __name__ == "__main__":
         threshold_mode=args.threshold,
         top_n=args.top_n,
     ))
-
-
-## Median split (default) (python experiments/voting_model.py mas_data_0_randoms_5_agents.json data/outputs/voting_results_0_randoms.json)
-## Top 10 as gainers (python experiments/voting_model.py mas_data_0_randoms_5_agents.json data/outputs/voting_results_0_randoms.json --threshold top_n --top_n 10)
